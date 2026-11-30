@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="dark light"/>
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#000000" />
+<title>玉降獸鬥 — JadeFall Beastbrawl</title>
+<meta name="description" content="玉降系列獸鬥對戰遊戲 — 收服、養成、指揮靈獸對決。免費即玩｜繁中・English・日本語・한국어" />
+<meta property="og:title" content="獸鬥 Beastbrawl｜玉降 JadeFall" />
+<meta property="og:description" content="玉降系列獸鬥對戰遊戲 — 收服、養成、指揮靈獸對決。免費即玩｜繁中・English・日本語・한국어" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://beastbrawl.dawnstudio.app/" />
+<meta property="og:site_name" content="Dawn Studio" />
+<meta property="og:image" content="https://beastbrawl.dawnstudio.app/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="獸鬥 Beastbrawl logo" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="獸鬥 Beastbrawl｜玉降 JadeFall" />
+<meta name="twitter:description" content="玉降系列獸鬥對戰遊戲 — 收服、養成、指揮靈獸對決。免費即玩｜繁中・English・日本語・한국어" />
+<meta name="twitter:image" content="https://beastbrawl.dawnstudio.app/og.png" />
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Serif+TC:wght@600;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14110d; --bg2:#1c1812; --panel:#221d15; --panel2:#2a2318; --line:#4a3d28; --bronze:#b08d57; --bronze2:#8a6d3b;
+  --jade:#35c99e; --jade-dim:#1e7a5e; --gold:#e8c15a; --ink:#f2ead8; --muted:#b8ab8f; --danger:#e85d4a; --water:#4db8e8; --fire:#e86a4a; --wood:#6bc96f; --metal:#e8dcc0; --earth:#c9974f;
+  --radius:12px;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#ece5d3; --bg2:#e2d9c2; --panel:#fffaf0; --panel2:#f3ead3; --line:#c9b992; --ink:#221c10; --muted:#6b5e42; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Serif TC",serif;-webkit-tap-highlight-color:transparent;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+.mono{font-family:"Space Mono",monospace}
+.topbar{flex:none;background:var(--bg2);border-bottom:3px solid var(--bronze2);padding:6px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:19px;letter-spacing:.05em;white-space:nowrap} .logo span{color:var(--jade)}
+.pill{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border:1.5px solid var(--line);border-radius:999px;padding:3px 9px;font-family:"Space Mono",monospace;font-weight:700;font-size:13px;line-height:1.4;white-space:nowrap}
+.pill.jade{border-color:var(--jade-dim);color:var(--jade)} .pill.gold{border-color:#8a6d3b;color:var(--gold)}
+.spacer{flex:1}
+.langs{display:flex;gap:4px}
+.langs button{min-height:36px;min-width:40px;background:var(--panel);color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:4px 9px;font-weight:700;font-size:13px}
+.langs button.on{background:var(--jade);color:#06231a;border-color:var(--jade)}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:7px 10px;max-width:760px;width:100%;margin:0 auto}
+.heroRow{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.heroRow h1{margin:0;font-size:19px;font-weight:900;white-space:nowrap} .heroRow h1 em{color:var(--jade);font-style:normal}
+.ruleStrip{display:flex;gap:5px;flex-wrap:wrap}
+.ruleStrip span{font-size:10.5px;border:1px dashed var(--bronze2);border-radius:999px;padding:3px 7px;color:var(--muted);font-family:"Space Mono",monospace;white-space:nowrap}
+.secLabel{flex:none;font-size:11.5px;letter-spacing:.12em;font-weight:800;color:var(--muted);display:flex;gap:7px;align-items:center}
+.secLabel b{color:var(--gold);font-family:"DotGothic16",monospace;font-weight:400;font-size:11px}
+/* Enemy strip */
+.enemyRow{flex:none;display:flex;gap:6px}
+.enemyCard{flex:1;background:var(--panel);border:2px solid #5a2e26;border-radius:var(--radius);padding:5px 6px;display:flex;gap:7px;align-items:center;min-width:0}
+.enemyCard .face{font-size:19px;font-weight:900;width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:8px;border:2px solid var(--line)}
+.enemyCard .nm{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enemyCard .pills{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
+/* Synergy */
+.synBar{flex:none;display:flex;gap:6px}
+.syn{border-radius:9px;padding:5px 8px;font-size:11.5px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);flex:1;line-height:1.45}
+.syn.on{border-color:var(--jade);color:var(--ink)} .syn.on b{color:var(--jade)}
+/* Formation */
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px}
+.slot{background:var(--panel);border:2px dashed var(--line);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px;text-align:center;position:relative;color:var(--ink);min-height:0;overflow:hidden}
+.slot.filled{border-style:solid;border-color:var(--bronze)}
+.slot .rowTag{position:absolute;top:3px;left:6px;font-size:9.5px;font-family:"Space Mono",monospace;color:var(--muted)}
+.slot .face{font-size:16px;font-weight:900;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;border:2px solid var(--line);line-height:1}
+.slot .nm{font-weight:800;font-size:11.5px;line-height:1.15} .slot .nm .stars{color:var(--gold);font-size:9.5px;letter-spacing:1px}
+.slot .hpbar{width:86%;height:4px;background:#00000055;border-radius:99px;overflow:hidden} .slot .hpbar i{display:block;height:100%;background:var(--jade)}
+.plusSign{font-size:22px;color:var(--muted);line-height:1}
+/* Bench */
+.bench{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px;min-height:52px}
+.chip{flex:none;background:var(--panel);border:2px solid var(--line);border-radius:11px;padding:5px 8px;display:flex;gap:7px;align-items:center;color:var(--ink);text-align:left;min-height:48px}
+.chip.sel{border-color:var(--jade);outline:2px solid var(--jade-dim)}
+.chip .face{font-weight:900;font-size:17px;width:32px;height:32px;display:grid;place-items:center;border-radius:7px;border:1.5px solid var(--line)}
+.mergeBadge{background:var(--gold);color:#221c10;font-weight:900;border-radius:999px;padding:3px 8px;font-size:11px;animation:pulseB .9s infinite}
+@keyframes pulseB{50%{transform:scale(1.1)}}
+.empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:10px;text-align:center;color:var(--muted);font-size:12.5px;flex:1}
+/* Shop */
+.cards{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);padding:7px;color:var(--ink);min-width:0}
+.card .face{font-size:19px;font-weight:900;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;border:2px solid var(--line)}
+.card .nm{font-weight:900;font-size:14.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .one{font-size:11px;color:var(--muted);line-height:1.45;height:32px;overflow:hidden}
+.card .foot{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.cost{background:var(--jade-dim);color:#fff;border:none;border-radius:999px;padding:6px 8px;font-family:"Space Mono",monospace;font-weight:700;font-size:12px;flex:1;min-height:36px}
+.radarBtn{background:var(--panel2);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 10px;min-height:36px;font-size:12px}
+.el{border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:700;border:1.5px solid;white-space:nowrap}
+.el-水{color:var(--water);border-color:var(--water)} .el-火{color:var(--fire);border-color:var(--fire)} .el-木{color:var(--wood);border-color:var(--wood)} .el-金{color:var(--metal);border-color:var(--metal)} .el-土{color:var(--earth);border-color:var(--earth)}
+.rar{font-size:10.5px;font-family:"Space Mono",monospace;color:var(--gold)}
+/* CTA */
+.ctaBar{flex:none;display:flex;gap:7px;padding:2px 0 calc(2px + env(safe-area-inset-bottom))}
+.ctaBar .main{flex:1;background:var(--jade);color:#06231a;border:none;border-radius:12px;font-weight:900;font-size:17px;padding:11px;min-height:48px}
+.ctaBar .main:disabled{opacity:.45}
+.ctaBar .sub{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;font-weight:700;padding:6px 12px;font-size:13px;min-height:48px}
+/* ===== Animations ===== */
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3.5px)}}
+.face.idle{animation:bob 1.3s ease-in-out infinite alternate}
+@keyframes lungeR{0%{transform:translateX(0) scale(1)}35%{transform:translateX(16px) scale(1.07)}100%{transform:translateX(0) scale(1)}}
+@keyframes lungeL{0%{transform:translateX(0) scale(1)}35%{transform:translateX(-16px) scale(1.07)}100%{transform:translateX(0) scale(1)}}
+.fighter.attackingR{animation:lungeR .22s ease-out}
+.fighter.attackingL{animation:lungeL .22s ease-out}
+@keyframes hitShake{0%{transform:translateX(0)}18%{transform:translateX(-8px) rotate(-2deg)}38%{transform:translateX(6px)}58%{transform:translateX(-5px) rotate(1.5deg)}78%{transform:translateX(3px)}100%{transform:translateX(0)}}
+.fighter.gotHit{animation:hitShake .34s ease-out}
+.fighter .face{transition:filter .08s}
+.fighter.flash .face{filter:brightness(3.2) saturate(.15)}
+.fighter .face.painFace{background:#7a1f14!important;color:#ffd9d0}
+.painMark{position:absolute;top:-7px;left:-4px;font-size:17px;display:none;filter:drop-shadow(1px 1px 0 #000);z-index:3}
+.fighter.gotHit .painMark{display:block;animation:pulseB .3s 2}
+.pt{position:absolute;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:4;animation:burst .55s ease-out forwards}
+@keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(160deg) scale(.25);opacity:0}}
+@keyframes fallDown{0%{transform:rotate(0) translateY(0);opacity:1}100%{transform:rotate(76deg) translateY(9px);opacity:.45}}
+.fighter.dead .face{animation:fallDown .55s ease-in forwards}
+.fighter.dead{opacity:.55;filter:grayscale(.8)}
+@keyframes victBounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-13px) scale(1.05)}65%{transform:translateY(0)}80%{transform:translateY(-6px)}}
+.fighter.victory .face{animation:victBounce .55s ease-out 3}
+@keyframes lowPulse{50%{opacity:.45}}
+.bar i.low{background:var(--danger)!important;animation:lowPulse .6s infinite}
+/* Battle overlay */
+.overlay{position:fixed;inset:0;background:#0d0b08f5;z-index:60;display:none;flex-direction:column;height:100dvh}
+.overlay.open{display:flex}
+.arena{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px;max-width:760px;width:100%;margin:0 auto}
+.vsRow{flex:none;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:start}
+.team{display:flex;flex-direction:column;gap:7px}
+.fighter{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:7px;position:relative}
+.fighter .face{font-weight:900;font-size:23px;width:42px;height:42px;display:grid;place-items:center;border-radius:9px;border:1.5px solid var(--line)}
+.fighter .bar{height:8px;background:#00000066;border-radius:99px;overflow:hidden;margin-top:5px} .fighter .bar i{display:block;height:100%;background:var(--jade);transition:width .25s}
+.fighter.enemy .bar i{background:var(--danger)}
+.fighter .statusTag{position:absolute;top:-8px;right:6px;font-size:10px;font-weight:800;background:#7a1f14;color:#ffd9d0;border-radius:999px;padding:2px 7px;display:none;z-index:3}
+.fighter.stunned .statusTag{display:block}
+.vsMid{font-family:"DotGothic16",monospace;font-size:21px;color:var(--gold);padding-top:26px}
+.pop{position:absolute;right:4px;top:-10px;font-family:"DotGothic16",monospace;color:var(--gold);font-size:19px;text-shadow:2px 2px 0 #000;animation:popA .7s forwards;pointer-events:none;white-space:nowrap;z-index:5}
+@keyframes popA{0%{transform:scale(.4) rotate(-8deg);opacity:0}25%{opacity:1;transform:scale(1.25) rotate(3deg)}100%{transform:translateY(-22px) scale(1);opacity:0}}
+.log{flex:1;min-height:0;background:#00000055;border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin-top:10px;font-size:12.5px;line-height:1.85;overflow-y:auto}
+.log .crit{color:var(--gold);font-weight:700} .log .kill{color:var(--danger);font-weight:700} .log .elx{color:var(--water)}
+.battleBtns{flex:none;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg2);border-top:2px solid var(--line)}
+.battleBtns button{flex:1;border-radius:12px;font-weight:900;font-size:15px;padding:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:48px}
+.battleBtns .primary{background:var(--jade);color:#06231a;border:none}
+.resultBig{font-family:"DotGothic16",monospace;font-size:30px;text-align:center;color:var(--gold);margin:2px 0 8px;flex:none}
+/* Detail sheet */
+.sheet{position:fixed;inset:0;background:#000000aa;z-index:70;display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.sheetBox{background:var(--bg2);width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;border-radius:18px 18px 0 0;border-top:4px solid var(--bronze);padding:16px}
+.sheetBox h3{margin:0;font-size:23px} .sheetBox .one{color:var(--muted);line-height:1.6}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.statGrid div{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 10px;display:flex;justify-content:space-between;font-size:14px}
+.closeBtn{width:100%;margin-top:12px;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;font-weight:800;padding:12px;min-height:48px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:80;background:#06231a;color:#eafff6;border:2px solid var(--jade);padding:9px 15px;border-radius:999px;font-weight:700;font-size:13.5px;display:none;max-width:92vw;text-align:center}
+@media (max-height:640px){ .heroRow h1{font-size:16px} .slot .face{width:28px;height:28px;font-size:16px} }
+@media (max-width:480px){ .card .one{display:none} .card .nm{font-size:12.5px} }
+/* ===== 疊卡 deck ===== */
+.deck{flex:none;position:relative;height:106px}
+.tile{position:absolute;top:8px;width:124px;height:88px;background:var(--panel);border:2.5px solid var(--line);border-radius:12px;color:var(--ink);transform-origin:50% 100%;transition:transform .35s cubic-bezier(.34,1.56,.64,1);padding:6px;text-align:left;box-shadow:0 4px 10px #00000055}
+.tile:active{transform:scale(1.05) rotate(0deg)!important;z-index:20!important}
+.tileCost{position:absolute;top:-9px;left:-5px;background:var(--jade-dim);color:#fff;border-radius:999px;padding:3px 9px;font-family:"Space Mono",monospace;font-weight:700;font-size:12.5px;box-shadow:0 2px 5px #00000066;z-index:2}
+.tileKey{position:absolute;top:-9px;right:-5px;background:var(--panel2);border:1.5px solid var(--gold);color:var(--gold);border-radius:999px;padding:3px 8px;font-family:"Space Mono",monospace;font-weight:700;font-size:12px;box-shadow:0 2px 5px #00000066;z-index:2}
+.tileFace{font-size:19px;font-weight:900;width:33px;height:33px;display:grid;place-items:center;border-radius:8px;border:2px solid var(--line);margin-top:5px}
+.tileName{display:block;font-weight:900;font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;line-height:1.2}
+.tileEl{display:block;font-size:10.5px;font-weight:700;margin-top:0;line-height:1.25}
+.cardPop{position:fixed;inset:0;background:#00000099;z-index:65;display:none;align-items:center;justify-content:center;padding:18px}
+.cardPop.open{display:flex}
+.popCard{background:var(--bg2);width:min(330px,92vw);border:2.5px solid var(--bronze);border-radius:16px;padding:14px;animation:popSpring .38s cubic-bezier(.34,1.56,.64,1);box-shadow:0 18px 50px #000000aa}
+@keyframes popSpring{0%{transform:scale(.55) translateY(26px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
+/* ===== Battle CSS replay FX ===== */
+.fighter .fxLayer{position:absolute;inset:0;pointer-events:none}
+.hitFx{position:absolute;inset:0;border-radius:12px;background:#fff;opacity:0;animation:hitFlashAnim .3s ease both}
+@keyframes hitFlashAnim{0%{opacity:0}12%{opacity:.8}100%{opacity:0}}
+.painFx{position:absolute;top:-9px;left:-5px;font-size:18px;opacity:0;animation:popA .6s ease both;filter:drop-shadow(1px 1px 0 #000)}
+.ptFx{position:absolute;left:45%;top:35%;width:8px;height:8px;border-radius:2px;opacity:0;animation:burst .55s ease-out both}
+.pop{animation-fill-mode:both;opacity:0}
+.logLine{opacity:0;animation:logIn .3s ease both}
+@keyframes logIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes numIn{from{opacity:.25}to{opacity:1}}
+.fighter .bar i{transition:none}
+.chip{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.chip.sel{transform:scale(1.09) translateY(-4px);z-index:3;position:relative}
+.bench.tight .chip{margin-left:-16px}
+.bench.tight .chip:first-child{margin-left:0}
+.slot{padding-top:6px}
+.slot .face.idle{animation:none}
+/* ===== 戰場主角 stage ===== */
+.stageBox{flex:1;min-height:0;display:grid;grid-template-columns:1fr 42px 1fr;gap:6px;background:radial-gradient(ellipse at 50% 108%,#4a3517 0%,var(--panel) 62%);border:2px solid var(--bronze2);border-radius:14px;padding:8px;position:relative;overflow:hidden}
+.stageBox .grid{height:100%}
+.ember{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--jade);opacity:0;pointer-events:none;animation:emberFloat 4.6s ease-in infinite;z-index:0}
+@keyframes emberFloat{0%{transform:translateY(0);opacity:0}18%{opacity:.85}100%{transform:translateY(-46vh);opacity:0}}
+.stageMid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;z-index:1}
+.vsEmblem{font-family:"DotGothic16",monospace;font-size:19px;color:#06231a;background:var(--gold);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;box-shadow:0 0 0 3px #8a6d3b,0 0 18px #e8c15a88;animation:vsPulse 1.8s ease-in-out infinite}
+@keyframes vsPulse{50%{transform:scale(1.1);box-shadow:0 0 0 3px #8a6d3b,0 0 26px #e8c15acc}}
+.stageSideName{font-size:11px;color:var(--muted);writing-mode:vertical-rl;letter-spacing:.25em}
+.foeStage{display:flex;flex-direction:column;gap:6px;min-height:0;z-index:1}
+.foeUnit{flex:1;background:#00000033;border:1.5px solid #5a2e26;border-radius:11px;padding:5px 7px;display:flex;gap:7px;align-items:center;min-height:0;border-bottom:4px solid #5a2e26}
+.foeUnit .face{font-size:19px;font-weight:900;width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:8px;border:2px solid var(--line)}
+.foeUnit .nm{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foeUnit .pills{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
+/* ===== 每獸專屬攻擊粒子 ===== */
+.ptFx{position:absolute;left:46%;top:38%;opacity:0;pointer-events:none;z-index:4}
+.fx-splash{width:7px;height:7px;border-radius:50%;background:#4db8e8;animation:burst .55s ease-out both}
+.fx-orb{width:10px;height:10px;border-radius:50%;background:#e8c15a;box-shadow:0 0 9px #e8c15a;animation:burst .55s ease-out both}
+.fx-claw{width:17px;height:3px;border-radius:2px;background:#ffb066;animation:clawAnim .42s ease-out both}
+@keyframes clawAnim{0%{opacity:0;transform:translate(0,0) rotate(-32deg) scaleX(.3)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(-32deg) scaleX(1.15)}}
+.fx-fang{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:11px solid #fff;background:transparent;animation:fangAnim .45s ease-in both}
+@keyframes fangAnim{0%{opacity:0;transform:translateY(-14px)}30%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+.fx-rock{width:8px;height:8px;background:#c9974f;border-radius:2px;animation:rockAnim .5s ease-in both}
+@keyframes rockAnim{0%{opacity:0;transform:translateY(-16px) rotate(0deg)}40%{opacity:1}100%{opacity:0;transform:translateY(14px) rotate(120deg)}}
+.fx-leaf{width:9px;height:6px;border-radius:50%;background:#6bc96f;animation:leafAnim .6s ease-out both}
+@keyframes leafAnim{0%{opacity:0;transform:translate(0,0) rotate(0deg)}30%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(300deg)}}
+.fx-flame{width:9px;height:13px;border-radius:50%/62% 62% 38% 38%;background:#e86a4a;animation:flameAnim .55s ease-out both}
+@keyframes flameAnim{0%{opacity:0;transform:translateY(8px) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translateY(-20px) scale(1.15)}}
+.fx-wave{width:12px;height:12px;border-radius:50%;border:2.5px solid #4db8e8;background:transparent;animation:waveAnim .55s ease-out both}
+@keyframes waveAnim{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+/* ===== 獎勵儀式 ===== */
+.ceremony{flex:none;display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:10px;min-height:0}
+.cerChip{background:var(--panel);border:2px solid var(--bronze);color:var(--ink);border-radius:999px;padding:8px 15px;font-weight:900;font-size:14px;opacity:0;animation:popSpring .45s cubic-bezier(.34,1.56,.64,1) both;box-shadow:0 6px 16px #00000077}
+.cerChip.gold{border-color:var(--gold);color:var(--gold);font-size:17px;box-shadow:0 0 22px #e8c15a66,0 6px 16px #00000077}
+/* ===== 先教後考 coach ===== */
+.coach{flex:none;display:flex;gap:8px;align-items:center;background:var(--panel);border:1.5px solid var(--jade);color:var(--ink);border-radius:11px;padding:7px 11px;font-size:13px;font-weight:700;line-height:1.45}
+.coachIcon{animation:pulseB 1s infinite;font-size:15px}
+.coachGlow{animation:coachPulse 1.05s ease-in-out infinite!important;z-index:6}
+@keyframes coachPulse{0%,100%{box-shadow:0 0 0 0 rgba(53,201,158,0)}50%{box-shadow:0 0 0 5px rgba(53,201,158,.45)}}
+.battleHint{flex:none;text-align:center;color:var(--muted);font-size:12px;margin-bottom:4px}
+</style>
+<style id="battleFx"></style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">玉降<span>獸鬥</span></div>
+  <span class="pill jade">◆ <span data-i="jade">玉</span> <span id="jadeVal">60</span></span>
+  <span class="pill"><span data-i="stageW">關</span> <span id="stageVal">1</span>/5</span>
+  <span class="pill gold"><span data-i="winW">勝</span> <span id="winVal">0</span></span>
+  <div class="spacer"></div>
+  <div class="langs" id="langs">
+    <button data-lang="zh">繁</button><button data-lang="en">EN</button><button data-lang="ja">日</button><button data-lang="ko">한</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="heroRow">
+    <h1 id="heroTitle"></h1>
+    <div class="ruleStrip" id="ruleStrip"></div>
+  </div>
+
+  <div class="secLabel"><span data-i="secStage">戰場</span><b>STAGE</b><span class="mono" id="stageName" style="letter-spacing:0;color:var(--ink)"></span><span style="letter-spacing:0;font-weight:400" id="rowHint"></span></div>
+  <div class="stageBox" id="stageBox">
+    <span class="ember" style="left:12%;animation-delay:0s"></span><span class="ember" style="left:34%;animation-delay:1.4s"></span><span class="ember" style="left:56%;animation-delay:2.3s"></span><span class="ember" style="left:74%;animation-delay:.7s"></span><span class="ember" style="left:88%;animation-delay:3.1s"></span>
+    <div class="grid" id="grid"></div>
+    <div class="stageMid"><div class="vsEmblem">VS</div><div class="stageSideName" id="stageSideName"></div></div>
+    <div class="foeStage" id="enemyStage"></div>
+  </div>
+
+  <div class="secLabel"><span data-i="secSyn">羈絆 · 五行</span><b>SYNERGY</b></div>
+  <div class="synBar" id="synBar"></div>
+
+  <div class="secLabel"><span data-i="secBench">獸欄</span><b>BENCH</b><span style="letter-spacing:0;font-weight:400" data-i="benchHint">點獸 → 點空格上陣 · 點格撤下 · 🔍 睇雷達</span></div>
+  <div class="bench" id="bench"></div>
+
+  <div class="secLabel"><span data-i="secShop">招募</span><b>SHOP</b></div>
+  <div class="deck" id="shop"></div>
+
+  <div class="coach" id="coach"></div>
+  <div class="ctaBar">
+    <button class="sub" id="refreshBtn"></button>
+    <button class="main" id="fightBtn"></button>
+  </div>
+</div>
+
+<div class="overlay" id="battleOverlay">
+  <div class="arena">
+    <div class="resultBig" id="battleTitle"></div>
+    <div class="resultBig" id="battleResult" style="min-height:38px"></div>
+    <div class="battleHint" id="battleHint"></div>
+    <div class="vsRow">
+      <div class="team" id="myTeam"></div>
+      <div class="vsMid">VS</div>
+      <div class="team" id="foeTeam"></div>
+    </div>
+    <div class="ceremony" id="ceremony"></div>
+    <div class="log" id="battleLog"></div>
+  </div>
+  <div class="battleBtns">
+    <button id="speedBtn"></button>
+    <button id="closeBattle" class="primary" style="display:none"></button>
+  </div>
+</div>
+
+<div class="cardPop" id="cardPop"><div class="popCard" id="popCard"></div></div>
+<div class="sheet" id="sheet"><div class="sheetBox" id="sheetBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA ================= */
+var BEASTS=[
+ {id:'kappa',kanji:'河',name:'河童',en:'Kappa',ja:'カッパ',ko:'갓파',el:'水',tribe:'妖',cost:12,rar:'銅',one:'企喺前排擋水箭，頭頂碟唔乾就唔倒。',oneEn:'Tanks up front — never falls while the dish on its head stays wet.',oneJa:'前列で水矢を受ける。頭の皿が乾くまで倒れない。',oneKo:'앞줄에서 물화살을 막는다. 머리 접시가 마르기 전엔 쓰러지지 않는다.',stats:[42,68,38,72,45,40]},
+ {id:'neko',kanji:'貓',name:'化貓',en:'Bakeneko',ja:'化け猫',ko:'바케네코',el:'火',tribe:'妖',cost:12,rar:'銅',one:'出手最快嘅妖貓，專咬後排。',oneEn:'The fastest paws in the roster — hunts the back row.',oneJa:'一番速い妖猫。後列を狙う。',oneKo:'가장 빠른 요괴 고양이. 뒷줄을 노린다.',stats:[55,35,78,48,40,62]},
+ {id:'tengu',kanji:'天',name:'天狗',en:'Tengu',ja:'天狗',ko:'텐구',el:'木',tribe:'妖',cost:18,rar:'銀',one:'扇一扇就亂敵陣，速攻之王。',oneEn:'One fan-swing scatters the enemy line. King of speed.',oneJa:'扇の一振りで敵陣を乱す速攻の王。',oneKo:'부채 한 번에 적진을 흐트러뜨리는 속공의 왕.',stats:[62,42,85,52,48,55]},
+ {id:'oni',kanji:'鬼',name:'鬼',en:'Oni',ja:'鬼',ko:'오니',el:'土',tribe:'妖',cost:18,rar:'銀',one:'血最厚嘅門神，一夫當關。',oneEn:'The thickest hide at the gate — one beast holds the pass.',oneJa:'一番タフな門番。一夫当関。',oneKo:'가장 두꺼운 가죽의 문지기. 혼자서 관문을 지킨다.',stats:[58,80,30,92,25,35]},
+ {id:'luwu',kanji:'陸',name:'陸吾',en:'Luwu',ja:'陸吾',ko:'육오',el:'土',tribe:'神獸',cost:22,rar:'銀',one:'崑崙守門神獸，攻守都穩。',oneEn:'Kunlun gatekeeper beast — steady in attack and defence.',oneJa:'崑崙の門を守る神獣。攻守ともに安定。',oneKo:'곤륜의 문을 지키는 신수. 공수 모두 안정적이다.',stats:[66,70,45,78,42,48]},
+ {id:'hakutaku',kanji:'白',name:'白澤',en:'Hakutaku',ja:'白澤',ko:'백택',el:'木',tribe:'神獸',cost:22,rar:'銀',one:'通曉萬妖，術高運亦高。',oneEn:'Knows every beast by name — high art, high luck.',oneJa:'万妖に通じる。術も運も高い。',oneKo:'모든 요괴를 꿰뚫는다. 술법도 운도 높다.',stats:[50,52,55,60,80,75]},
+ {id:'qiongqi',kanji:'窮',name:'窮奇',en:'Qiongqi',ja:'窮奇',ko:'궁기',el:'金',tribe:'凶獸',cost:26,rar:'金',one:'專食忠良嘅凶獸，暴擊最痛。',oneEn:'A fierce beast whose crits hurt the most.',oneJa:'痛烈な一撃を持つ凶獣。会心が一番痛い。',oneKo:'치명타가 가장 아픈 흉수.',stats:[82,48,60,62,30,70]},
+ {id:'genbu',kanji:'玄',name:'玄武',en:'Genbu',ja:'玄武',ko:'현무',el:'水',tribe:'神獸',cost:26,rar:'金',one:'龜蛇合體，守到最後一刻。',oneEn:'Tortoise and serpent in one — defends to the last second.',oneJa:'亀と蛇の合体。最後まで守り抜く。',oneKo:'거북과 뱀의 합체. 마지막 순간까지 지켜낸다.',stats:[48,92,25,95,55,42]},
+ {id:'houou',kanji:'鳳',name:'鳳凰',en:'Houou',ja:'鳳凰',ko:'봉황',el:'火',tribe:'羽族',cost:30,rar:'金',one:'浴火之鳥，術攻燒穿成排。',oneEn:'A fire-bathed bird whose arts burn through whole rows.',oneJa:'炎をまとう鳥。術で列ごと焼き尽くす。',oneKo:'불을 두른 새. 술법으로 줄 전체를 태운다.',stats:[60,45,68,58,88,60]},
+ {id:'tamamo',kanji:'玉',name:'玉藻前',en:'Tamamo-no-Mae',ja:'玉藻前',ko:'타마모노마에',el:'金',tribe:'妖',cost:30,rar:'金',one:'九尾化身，魅術同金爪齊出。',oneEn:'The nine-tailed one — charm arts and golden claws together.',oneJa:'九尾の化身。魅術と金の爪を併せ持つ。',oneKo:'구미호의 화신. 매혹술과 금빛 발톱을 함께 쓴다.',stats:[72,50,72,60,78,68]},
+ {id:'kirin',kanji:'麒',name:'麒麟',en:'Kirin',ja:'麒麟',ko:'기린',el:'木',tribe:'麟族',cost:34,rar:'玉',one:'仁獸一出，成隊都沾祥瑞之運。',oneEn:'Where the benevolent beast walks, the whole team shares its luck.',oneJa:'仁獣が立てば、隊全体が祥瑞の運を分かつ。',oneKo:'인자한 짐승이 서면 팀 전체가 상서로운 운을 나눈다.',stats:[70,66,66,74,72,90]},
+ {id:'seiryu',kanji:'龍',name:'青龍',en:'Seiryu',ja:'青龍',ko:'청룡',el:'木',tribe:'神獸',cost:34,rar:'玉',one:'東方之龍，六軸冇一格係弱嘅。',oneEn:'Dragon of the East — not one weak axis on its radar.',oneJa:'東の龍。六軸に弱点なし。',oneKo:'동방의 용. 여섯 축에 약점이 없다.',stats:[80,68,74,80,76,66]}
+];
+var AXES=['攻','守','速','命','術','運'];
+var COUNTER={'金':'木','木':'土','土':'水','水':'火','火':'金'};
+var ELBG={'水':'#173a4d','火':'#4d2117','木':'#1e4023','金':'#45402c','土':'#40331c'};
+var ELCOL={'水':'#4db8e8','火':'#e86a4a','木':'#6bc96f','金':'#e8dcc0','土':'#c9974f'};
+var FXMAP={kappa:'splash',neko:'claw',tengu:'leaf',oni:'rock',luwu:'rock',hakutaku:'leaf',qiongqi:'fang',genbu:'wave',houou:'flame',tamamo:'orb',kirin:'orb',seiryu:'wave'};
+var FXMOTION={splash:'standard',claw:'dash',fang:'dash',rock:'heavy',leaf:'spin',flame:'dive',orb:'dive',wave:'standard'};
+var MOTION={standard:'translateX(calc({d} * 16px)) scale(1.07)',dash:'translateX(calc({d} * 23px)) scale(1.05)',heavy:'translateX(calc({d} * 11px)) scale(1.14)',spin:'translateX(calc({d} * 14px)) rotate(calc({d} * 350deg))',dive:'translate(calc({d} * 13px),-11px) scale(1.08)'};
+var STAGEFOES=[[['kappa',1],['neko',1]],[['kappa',1],['neko',1],['tengu',1]],[['oni',1],['tengu',1],['luwu',1]],[['qiongqi',1],['genbu',1],['neko',2],['kappa',1]],[['tamamo',2],['houou',1],['seiryu',1],['oni',2]]];
+/* ================= I18N ================= */
+var L={
+zh:{jade:'玉',stageW:'關',winW:'勝',hero:'排陣一分鐘，<em>獸鬥</em>見真章。',rules:['五行相剋 ×1.3','前排 守+20%','後排 攻+15%','3合1 升星 ×1.8','命×10 = 氣血'],secStage:'戰場',secEnemy:'下一關對手',secSyn:'羈絆 · 五行',secForm:'九宮陣',rowHint:'前 守+20% · 後 攻+15%',secBench:'獸欄',benchHint:'點獸 → 點空格上陣 · 點格撤下 · 長按獸睇雷達',secShop:'招募',refresh:'↻ 換一批 · 5玉',fight:'⚔ 開鬥 · FIGHT',front:'前',mid:'中',back:'後',deploy:'上陣',deployed:'已上陣',hp:'命',atk:'攻',def:'守',spd:'速',benchEmpty:'獸欄空空 — 去下面招募你第一隻獸（12 玉起）',synFive:'五行流轉',synFiveD:'上陣 3 種五行 → 全隊攻 +15',synYao:'妖氣共鳴',synYaoD:'妖族 2 隻同場 → 妖族速 +20%',active:'✓ 生效中',fielded:'隻上陣',recruit:'招募',radar:'雷達',stageNames:['裂境入口','河原試煉','鬼門關','深淵獸潮','高天原決戰'],clearW:'過關',battleStart:'獸鬥開始！',victory:'勝！ VICTORY',defeat:'敗北…',dmgW:'傷',counterT:'五行相剋 ×1.3',critT:'暴擊 ×1.6',koT:'— 撃破！',koPop:'撃破',winLog:'🏆 勝利！獲得 ◆ {r} 玉',loseLog:'💤 敗北 — 安慰獎 ◆ {r} 玉，換陣再試（前排擋、後排攻）',synFiveLog:'✦ 五行流轉生效 — 全隊攻 +15',synYaoLog:'✦ 妖氣共鳴生效 — 妖族速 +20%',backForm:'返去排陣',speed:'⏩ 加速',slow:'⏸ 慢速',close:'收起',hpFull:'氣血（命×10）',starMult:'升星倍率',counters:'{a} 剋 {b}（傷害 ×1.3）',grade:'級',merged:'{n} 升到 ★{s}！數值 ×1.8',noJade:'玉唔夠 — 贏一場就有 +{r} 玉',recruited:'招募咗 {n}！去獸欄點佢上陣',already:'呢隻已經上咗陣',pickFirst:'先點獸欄揀一隻獸',refreshNo:'換一批要 5 玉，玉唔夠',stun:'氣絕',els:{'水':'水','火':'火','木':'木','金':'金','土':'土'},tribes:{'妖':'妖','神獸':'神獸','凶獸':'凶獸','羽族':'羽族','麟族':'麟族'},rars:{'銅':'銅','銀':'銀','金':'金','玉':'玉'},coachPick:'① 點獸欄一隻獸 — 揀佢上陣',coachSlot:'② 而家點戰場一個空格 — 佢即刻企上台',coachFight:'③ 撳「開鬥」— 全自動開打，留意相剋同暴擊',coachRecruit:'④ 撳下面招募卡展開 → 招募新獸',coachMerge:'⑤ 3 隻同名同星！點獸欄嗰隻即刻合體升星',coachFree:'自由作戰：贏關賺玉 → 招募 → 合體 → 推更高關',battleHint:'自動戰鬥：速定出手次序 · 五行相剋 ×1.3 · 暴擊睇運'},
+en:{jade:'Jade',stageW:'Stage',winW:'Wins',hero:'One minute to form. <em>Beasts</em> decide.',rules:['Counter ×1.3','Front DEF+20%','Back ATK+15%','Merge 3→1 Star ×1.8','VIT×10 = HP'],secStage:'Battlefield',secEnemy:'Next Enemy Team',secSyn:'Bonds · Elements',secForm:'Formation 3×3',rowHint:'Front DEF+20% · Back ATK+15%',secBench:'Bench',benchHint:'Tap beast → tap slot · tap slot to recall · long-press beast for radar',secShop:'Recruit',refresh:'↻ Reroll · 5',fight:'⚔ FIGHT',front:'F',mid:'M',back:'B',deploy:'Deploy',deployed:'Fielded',hp:'HP',atk:'ATK',def:'DEF',spd:'SPD',benchEmpty:'Bench is empty — recruit your first beast below (from 12 jade)',synFive:'Elemental Flow',synFiveD:'Field 3 elements → team ATK +15',synYao:'Yokai Resonance',synYaoD:'2 Yokai fielded → Yokai SPD +20%',active:'✓ ACTIVE',fielded:'fielded',recruit:'Recruit',radar:'Radar',stageNames:['Rift Gate','Riverbank Trial','Oni Gate','Abyss Horde','Takamagahara Final'],clearW:'CLEAR',battleStart:'BATTLE START!',victory:'VICTORY!',defeat:'DEFEAT…',dmgW:'dmg',counterT:'Counter ×1.3',critT:'CRIT ×1.6',koT:'— KO!',koPop:'KO',winLog:'🏆 Victory! Earned ◆ {r} jade',loseLog:'💤 Defeat — consolation ◆ {r} jade. Re-form: tanks front, attackers back.',synFiveLog:'✦ Elemental Flow active — team ATK +15',synYaoLog:'✦ Yokai Resonance active — Yokai SPD +20%',backForm:'Back to Formation',speed:'⏩ Speed Up',slow:'⏸ Normal',close:'Close',hpFull:'HP (VIT×10)',starMult:'Star Multiplier',counters:'{a} counters {b} (dmg ×1.3)',grade:'',merged:'{n} rose to ★{s}! Stats ×1.8',noJade:'Not enough jade — win a battle for +{r}',recruited:'Recruited {n}! Tap it in the bench to field it',already:'That beast is already fielded',pickFirst:'Pick a beast from the bench first',refreshNo:'Reroll costs 5 jade — not enough',stun:'STUN',els:{'水':'Water','火':'Fire','木':'Wood','金':'Metal','土':'Earth'},tribes:{'妖':'Yokai','神獸':'Divine','凶獸':'Fierce','羽族':'Winged','麟族':'Kirin-kind'},rars:{'銅':'Bronze','銀':'Silver','金':'Gold','玉':'Jade'},coachPick:'1. Tap a beast in the bench to pick it',coachSlot:'2. Now tap an empty stage slot — it steps onto the field',coachFight:'3. Hit FIGHT — battles are automatic; watch counters & crits',coachRecruit:'4. Tap a recruit card below to expand & recruit',coachMerge:'5. Three of a kind! Tap that beast in the bench to merge & star up',coachFree:'Free play: win stages → earn jade → recruit → merge → push higher',battleHint:'Auto-battle: SPD sets turn order · counters ×1.3 · crits ride on LUK'},
+ja:{jade:'玉',stageW:'関',winW:'勝',hero:'布陣一分、<em>獣闘</em>で決まる。',rules:['五行相剋 ×1.3','前列 守+20%','後列 攻+15%','3合1 昇星 ×1.8','命×10 = HP'],secStage:'戦場',secEnemy:'次の敵チーム',secSyn:'絆 · 五行',secForm:'九宮陣',rowHint:'前 守+20% · 後 攻+15%',secBench:'獣舎',benchHint:'獣をタップ → 空きをタップで配置 · 獣を長押しでレーダー',secShop:'勧誘',refresh:'↻ 入替 · 5玉',fight:'⚔ 闘う · FIGHT',front:'前',mid:'中',back:'後',deploy:'配置',deployed:'配置済',hp:'HP',atk:'攻',def:'守',spd:'速',benchEmpty:'獣舎は空 — 下で最初の獣を勧誘しよう（12玉から）',synFive:'五行流転',synFiveD:'3種の五行を配置 → 全隊 攻+15',synYao:'妖気共鳴',synYaoD:'妖族2体配置 → 妖族 速+20%',active:'✓ 発動中',fielded:'体配置',recruit:'勧誘',radar:'レーダー',stageNames:['裂境の入口','河原の試練','鬼門関','深淵の獣潮','高天原決戦'],clearW:'突破',battleStart:'獣闘開始！',victory:'勝利！ VICTORY',defeat:'敗北…',dmgW:'ダメージ',counterT:'五行相剋 ×1.3',critT:'会心 ×1.6',koT:'— 撃破！',koPop:'撃破',winLog:'🏆 勝利！◆ {r} 玉を獲得',loseLog:'💤 敗北 — 慰め ◆ {r} 玉。布陣を変えて再戦（前列に盾、後列に攻）',synFiveLog:'✦ 五行流転 発動 — 全隊 攻+15',synYaoLog:'✦ 妖気共鳴 発動 — 妖族 速+20%',backForm:'布陣に戻る',speed:'⏩ 加速',slow:'⏸ 通常',close:'閉じる',hpFull:'HP（命×10）',starMult:'昇星倍率',counters:'{a} は {b} に強い（ダメージ ×1.3）',grade:'級',merged:'{n} が ★{s} に昇星！数値 ×1.8',noJade:'玉が足りない — 勝てば +{r} 玉',recruited:'{n} を勧誘！獣舎でタップして配置',already:'その獣は配置済みです',pickFirst:'先に獣舎で獣を選んでください',refreshNo:'入替は5玉 — 足りません',stun:'気絶',els:{'水':'水','火':'火','木':'木','金':'金','土':'土'},tribes:{'妖':'妖','神獣':'神獣','凶獣':'凶獣','羽族':'羽族','麟族':'麟族'},rars:{'銅':'銅','銀':'銀','金':'金','玉':'玉'},coachPick:'① 獣舎の獣をタップ — 配置する獣を選ぶ',coachSlot:'② 戦場の空きをタップ — すぐに場に立つ',coachFight:'③「闘う」を押す — 戦闘は自動。相剋と会心に注目',coachRecruit:'④ 下の勧誘カードをタップして展開 → 勧誘',coachMerge:'⑤ 同名3体！獣舎のその獣をタップで合体・昇星',coachFree:'自由に作戦：勝利で玉 → 勧誘 → 合体 → 上の関へ',battleHint:'自動戦闘：速で順番決定 · 相剋 ×1.3 · 会心は運'},
+ko:{jade:'옥',stageW:'관문',winW:'승',hero:'진형 1분, <em>짐승 싸움</em>으로 결판.',rules:['오행 상극 ×1.3','앞줄 방어+20%','뒷줄 공격+15%','3합1 승성 ×1.8','생명×10 = 체력'],secStage:'전장',secEnemy:'다음 적 팀',secSyn:'인연 · 오행',secForm:'구궁진',rowHint:'앞 방어+20% · 뒤 공격+15%',secBench:'짐승 우리',benchHint:'짐승 탭 → 빈칸 탭 배치 · 칸 탭하면 회수 · 짐승 길게 누르면 레이더',secShop:'영입',refresh:'↻ 새로고침 · 5옥',fight:'⚔ 싸우기 · FIGHT',front:'앞',mid:'중',back:'뒤',deploy:'배치',deployed:'배치됨',hp:'체력',atk:'공격',def:'방어',spd:'속도',benchEmpty:'우리가 비었다 — 아래에서 첫 짐승을 영입하세요 (12옥부터)',synFive:'오행 순환',synFiveD:'오행 3종 배치 → 팀 전체 공격 +15',synYao:'요기 공명',synYaoD:'요족 2마리 배치 → 요족 속도 +20%',active:'✓ 발동 중',fielded:'마리 배치',recruit:'영입',radar:'레이더',stageNames:['균열 입구','강가 시련','귀문관','심연의 짐승떼','다카마가하라 결전'],clearW:'돌파',battleStart:'싸움 시작!',victory:'승리! VICTORY',defeat:'패배…',dmgW:'피해',counterT:'오행 상극 ×1.3',critT:'치명타 ×1.6',koT:'— 격파!',koPop:'격파',winLog:'🏆 승리! ◆ {r} 옥 획득',loseLog:'💤 패배 — 위로상 ◆ {r} 옥. 진형을 바꿔 재도전 (앞줄 방벽, 뒷줄 공격)',synFiveLog:'✦ 오행 순환 발동 — 팀 전체 공격 +15',synYaoLog:'✦ 요기 공명 발동 — 요족 속도 +20%',backForm:'진형으로 돌아가기',speed:'⏩ 가속',slow:'⏸ 보통',close:'닫기',hpFull:'체력 (생명×10)',starMult:'승성 배율',counters:'{a}은(는) {b}에 강함 (피해 ×1.3)',grade:'급',merged:'{n} ★{s} 승성! 수치 ×1.8',noJade:'옥이 부족합니다 — 승리하면 +{r} 옥',recruited:'{n} 영입! 우리에서 탭해 배치하세요',already:'이미 배치된 짐승입니다',pickFirst:'먼저 우리에서 짐승을 고르세요',refreshNo:'새로고침은 5옥 — 부족합니다',stun:'기절',els:{'水':'물','火':'불','木':'나무','金':'금속','土':'흙'},tribes:{'妖':'요족','神獣':'신수','凶獣':'흉수','羽族':'우족','麟族':'린족'},rars:{'銅':'동','銀':'은','金':'금','玉':'옥'},coachPick:'① 우리의 짐승을 탭 — 배치할 짐승 고르기',coachSlot:'② 전장의 빈칸을 탭 — 바로 무대에 선다',coachFight:'③「싸우기」를 누르면 자동 전투 — 상극과 치명타를 보세요',coachRecruit:'④ 아래 영입 카드를 탭해 펼치고 영입',coachMerge:'⑤ 같은 이름 3마리! 우리의 그 짐승을 탭하면 합체 승성',coachFree:'자유 작전: 승리로 옥 획득 → 영입 → 합체 → 더 높은 관문으로',battleHint:'자동 전투: 속도가 순서 결정 · 상극 ×1.3 · 치명타는 운'}
+};
+var lang='zh';
+try{var savedLang=localStorage.getItem('sd_lang');if(savedLang&&L[savedLang])lang=savedLang;}catch(e){}
+function T(k){return L[lang][k]||L.zh[k]||k;}
+function bname(b){return lang==='en'?b.en:lang==='ja'?b.ja:lang==='ko'?b.ko:b.name;}
+function bone(b){return lang==='en'?b.oneEn:lang==='ja'?b.oneJa:lang==='ko'?b.oneKo:b.one;}
+function elN(e){return T('els')[e]||e;}
+function trN(t){return T('tribes')[t]||t;}
+function rarN(r){return T('rars')[r]||r;}
+function fmt(s,obj){return s.replace(/\{(\w)\}/g,function(m,k){return obj[k];});}
+
+/* ================= GAME ================= */
+var state={jade:60,stage:1,wins:0,owned:[],formation:[null,null,null,null,null,null,null,null,null],shop:[],selected:null,uid:1,speed:1,battling:false,fought:false,recruited:false};
+function def(id){for(var i=0;i<BEASTS.length;i++)if(BEASTS[i].id===id)return BEASTS[i];}
+function scaled(b,star){var m=star===2?1.8:star===3?3:1;return b.stats.map(function(v){return Math.round(v*m)});}
+function hpOf(stats){return stats[3]*10;}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none'},2200);}
+var AC=null;function beep(f,d,type){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.07,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.08));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.08));}catch(e){}}
+function radarSVG(stats,size){
+ var cx=size/2,cy=size/2,R=size/2-15,pts='',grid='';
+ for(var ring=1;ring<=3;ring++){var rp='';for(var i=0;i<6;i++){var a=-Math.PI/2+i*Math.PI/3;rp+=(cx+Math.cos(a)*R*ring/3)+','+(cy+Math.sin(a)*R*ring/3)+' ';}grid+='<polygon points="'+rp+'" fill="none" stroke="#8a6d3b" stroke-opacity=".45"/>';}
+ for(var i=0;i<6;i++){var a=-Math.PI/2+i*Math.PI/3;pts+=(cx+Math.cos(a)*R*Math.min(stats[i],99)/99)+','+(cy+Math.sin(a)*R*Math.min(stats[i],99)/99)+' ';}
+ var labels='';for(var j=0;j<6;j++){var a2=-Math.PI/2+j*Math.PI/3;labels+='<text x="'+(cx+Math.cos(a2)*(R+9))+'" y="'+(cy+Math.sin(a2)*(R+9)+4)+'" fill="#b8ab8f" font-size="10" text-anchor="middle" font-family="Space Mono">'+AXES[j]+stats[j]+'</text>';}
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'+grid+'<polygon points="'+pts+'" fill="#35c99e" fill-opacity=".35" stroke="#35c99e" stroke-width="2"/>'+labels+'</svg>';
+}
+function activeSynergy(){
+ var placed=state.formation.filter(Boolean).map(function(u){return state.owned.find(function(o){return o.uid===u});}).filter(Boolean);
+ var els={};placed.forEach(function(o){els[def(o.id).el]=1;});
+ var yao=placed.filter(function(o){return def(o.id).tribe==='妖';}).length;
+ return {five:Object.keys(els).length>=3, yao:yao>=2, count:placed.length};
+}
+function applyLang(){
+ document.documentElement.lang=lang==='zh'?'zh-Hant':lang;
+ document.querySelectorAll('[data-i]').forEach(function(el){el.textContent=T(el.getAttribute('data-i'));});
+ document.getElementById('heroTitle').innerHTML=T('hero');
+ document.getElementById('ruleStrip').innerHTML=T('rules').map(function(r){return '<span>'+r+'</span>';}).join('');
+ document.getElementById('rowHint').textContent='· '+T('rowHint');
+ document.getElementById('refreshBtn').innerHTML=T('refresh');
+ document.getElementById('fightBtn').textContent=T('fight');
+ document.getElementById('speedBtn').textContent=state.speed===2?T('slow'):T('speed');
+ document.getElementById('closeBattle').textContent=T('backForm');
+ document.getElementById('battleHint').textContent=T('battleHint');
+ document.querySelectorAll('#langs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lang')===lang);});
+}
+function render(){
+ document.getElementById('jadeVal').textContent=state.jade;
+ document.getElementById('stageVal').textContent=Math.min(state.stage,5);
+ document.getElementById('winVal').textContent=state.wins;
+ var si=Math.min(state.stage,5)-1;
+ document.getElementById('stageName').textContent='— '+T('stageNames')[si]+(state.stage>5?' +'+(state.stage-5):'');
+ var esc=state.stage>5?1+(state.stage-5)*0.2:1;
+ document.getElementById('stageSideName').textContent=T('stageNames')[si];
+ document.getElementById('enemyStage').innerHTML=STAGEFOES[si].map(function(f){var b=def(f[0]);var s=scaled(b,f[1]);if(esc>1)s=s.map(function(v){return Math.round(v*esc)});return '<div class="foeUnit"><div class="face idle" style="background:'+ELBG[b.el]+';animation-delay:'+(Math.random()*.6)+'s">'+b.kanji+'</div><div style="min-width:0"><div class="nm">'+bname(b)+' <span style="color:var(--gold)">'+'★'.repeat(f[1])+'</span></div><div class="pills"><span class="el el-'+b.el+'">'+elN(b.el)+'</span><span class="pill" style="font-size:10.5px;padding:2px 6px">'+T('hp')+' '+hpOf(s)+'</span><span class="pill" style="font-size:10.5px;padding:2px 6px">'+T('atk')+' '+s[0]+'</span></div></div></div>';}).join('');
+ var syn=activeSynergy();
+ document.getElementById('synBar').innerHTML=
+  '<div class="syn '+(syn.five?'on':'')+'"><b>'+T('synFive')+'</b> · '+T('synFiveD')+' '+(syn.five?T('active'):'('+syn.count+' '+T('fielded')+')')+'</div>'+
+  '<div class="syn '+(syn.yao?'on':'')+'"><b>'+T('synYao')+'</b> · '+T('synYaoD')+' '+(syn.yao?T('active'):'')+'</div>';
+ var g=document.getElementById('grid');g.innerHTML='';
+ state.formation.forEach(function(uid,i){
+  var slot=document.createElement('button');slot.className='slot';
+  var row=i<3?T('front'):i<6?T('mid'):T('back');slot.innerHTML='<span class="rowTag">'+row+'</span>';
+  if(uid){var o=state.owned.find(function(x){return x.uid===uid});var b=def(o.id);var s=scaled(b,o.star);
+   slot.classList.add('filled');slot.innerHTML+='<div class="face idle" style="background:'+ELBG[b.el]+';animation-delay:'+(i*.17)+'s">'+b.kanji+'</div><div class="nm">'+bname(b)+' <span class="stars">'+'★'.repeat(o.star)+'</span></div><div class="hpbar"><i style="width:100%"></i></div><span class="pill" style="font-size:10.5px;padding:2px 6px">'+T('hp')+' '+hpOf(s)+'</span>';
+   slot.onclick=function(){state.formation[i]=null;render();beep(300,.06);};
+  } else {
+   slot.innerHTML+='<div class="plusSign">＋</div><div style="font-size:11px;color:var(--muted)">'+T('deploy')+'</div>';
+   slot.onclick=function(){if(state.selected!=null){if(state.formation.indexOf(state.selected)>=0){toast(T('already'));return;} state.formation[i]=state.selected;state.selected=null;beep(660,.07);render();}else toast(T('pickFirst'));};
+  }
+  g.appendChild(slot);
+ });
+ var bench=document.getElementById('bench');bench.innerHTML='';bench.className='bench'+(state.owned.length>4?' tight':'');
+ if(!state.owned.length)bench.innerHTML='<div class="empty">'+T('benchEmpty')+'</div>';
+ var counts={};state.owned.forEach(function(o){var k=o.id+'_'+o.star;counts[k]=(counts[k]||0)+1;});
+ state.owned.forEach(function(o){var b=def(o.id);var canMerge=counts[o.id+'_'+o.star]>=3&&o.star<3;
+  var c=document.createElement('button');c.className='chip'+(state.selected===o.uid?' sel':'');
+  c.innerHTML='<span class="face idle" style="background:'+ELBG[b.el]+'">'+b.kanji+'</span><span><b>'+bname(b)+'</b> <span style="color:var(--gold)">'+'★'.repeat(o.star)+'</span><br><span style="font-size:11px;color:var(--muted)">'+elN(b.el)+' · '+trN(b.tribe)+(state.formation.indexOf(o.uid)>=0?' · '+T('deployed'):'')+'</span></span>'+(canMerge?'<span class="mergeBadge">3→1!</span>':'');
+  var lpT=null,lpF=false;
+  c.addEventListener('pointerdown',function(){lpF=false;lpT=setTimeout(function(){lpF=true;showDetail(o.id,o.star);},480);});
+  c.addEventListener('pointerup',function(){clearTimeout(lpT);});
+  c.addEventListener('pointerleave',function(){clearTimeout(lpT);});
+  c.onclick=function(){if(lpF)return; if(canMerge&&confirmMerge(o)){return;} state.selected=state.selected===o.uid?null:o.uid;render();};
+  bench.appendChild(c);
+ });
+ var shop=document.getElementById('shop');shop.innerHTML='';
+ state.shop.forEach(function(id,idx){var b=def(id);var s=b.stats;
+  var tile=document.createElement('button');tile.className='tile';
+  tile.style.left=(idx*22)+'%';tile.style.zIndex=idx+1;tile.style.borderColor=ELCOL[b.el];
+  tile.style.transform='rotate('+((idx-1.5)*3.5)+'deg)';
+  tile.innerHTML='<span class="tileCost">◆'+b.cost+'</span><span class="tileKey">'+T('atk')+s[0]+'</span><span class="tileFace idle" style="background:'+ELBG[b.el]+'">'+b.kanji+'</span><span class="tileName">'+bname(b)+'</span><span class="tileEl" style="color:'+ELCOL[b.el]+'">'+elN(b.el)+' · '+rarN(b.rar)+'</span>';
+  var lpTimer=null,lpFired=false;
+  tile.addEventListener('pointerdown',function(){lpFired=false;lpTimer=setTimeout(function(){lpFired=true;showDetail(id,1);},480);});
+  tile.addEventListener('pointerup',function(){clearTimeout(lpTimer);});
+  tile.addEventListener('pointerleave',function(){clearTimeout(lpTimer);});
+  tile.onclick=function(){if(lpFired)return;openCardPop(idx);};
+  shop.appendChild(tile);
+ });
+ document.getElementById('fightBtn').disabled=!state.formation.filter(Boolean).length||state.battling;
+ applyCoach();
+}
+
+function coachStep(){
+ var fielded=state.formation.filter(Boolean).length;
+ var mergeAvail=state.owned.some(function(o){return o.star<3&&state.owned.filter(function(x){return x.id===o.id&&x.star===o.star;}).length>=3;});
+ if(mergeAvail)return 'merge';
+ if(state.selected!=null)return 'slot';
+ if(!state.fought&&fielded<2)return 'pick';
+ if(!state.fought)return 'fight';
+ if(!state.recruited)return 'recruit';
+ return 'free';
+}
+function applyCoach(){
+ var taught=false;try{taught=localStorage.getItem('sd_taught')==='1';}catch(e){}
+ var step=coachStep();
+ var bar=document.getElementById('coach');if(!bar)return;
+ var key={pick:'coachPick',slot:'coachSlot',fight:'coachFight',recruit:'coachRecruit',merge:'coachMerge',free:'coachFree'}[step];
+ bar.innerHTML='<span class="coachIcon">🧭</span><span>'+T(key)+'</span>';
+ bar.style.display=(step==='free'&&taught)?'none':'flex';
+ document.querySelectorAll('.coachGlow').forEach(function(el){el.classList.remove('coachGlow');});
+ if(taught)return;
+ if(step==='pick'){document.querySelectorAll('#bench .chip').forEach(function(c){c.classList.add('coachGlow');});}
+ if(step==='slot'){document.querySelectorAll('#grid .slot').forEach(function(sl){if(!sl.classList.contains('filled'))sl.classList.add('coachGlow');});}
+ if(step==='fight'){document.getElementById('fightBtn').classList.add('coachGlow');}
+ if(step==='recruit'){document.querySelectorAll('#shop .tile').forEach(function(t){t.classList.add('coachGlow');});}
+ if(step==='merge'){document.querySelectorAll('#bench .chip').forEach(function(c){if(c.querySelector('.mergeBadge'))c.classList.add('coachGlow');});}
+}
+function openCardPop(idx){
+ var id=state.shop[idx];if(!id)return;var b=def(id);var s=b.stats;
+ var pop=document.getElementById('cardPop');
+ document.getElementById('popCard').innerHTML='<div style="display:flex;gap:8px;align-items:center"><span class="face idle" style="background:'+ELBG[b.el]+';font-size:24px;font-weight:900;width:48px;height:48px;display:grid;place-items:center;border-radius:10px;border:2px solid '+ELCOL[b.el]+'">'+b.kanji+'</span><span style="flex:1"><b style="font-size:19px">'+bname(b)+'</b> <span style="color:var(--gold)">★1</span><br><span class="el el-'+b.el+'">'+elN(b.el)+'</span> <span class="rar">'+rarN(b.rar)+' · '+trN(b.tribe)+'</span></span><span class="pill jade" style="font-size:14px">◆ '+b.cost+'</span></div><div style="text-align:center;margin:6px 0">'+radarSVG(s,168)+'</div><p style="color:var(--muted);font-size:13px;line-height:1.55;margin:4px 0">'+bone(b)+'</p><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="pill">'+T('atk')+s[0]+'</span><span class="pill">'+T('def')+s[1]+'</span><span class="pill">'+T('spd')+s[2]+'</span><span class="pill">'+T('hp')+hpOf(s)+'</span><span class="pill">術'+s[4]+'</span><span class="pill">運'+s[5]+'</span></div><div style="display:flex;gap:7px;margin-top:10px"><button class="cost" id="popBuy" style="min-height:46px;font-size:14px">'+T('recruit')+' ◆ '+b.cost+'</button><button class="radarBtn" id="popDetail" style="min-height:46px">'+T('radar')+'</button><button class="radarBtn" id="popClose" style="min-height:46px">✕</button></div>';
+ pop.classList.add('open');
+ document.getElementById('popBuy').onclick=function(){pop.classList.remove('open');buy(idx);};
+ document.getElementById('popDetail').onclick=function(){pop.classList.remove('open');showDetail(id,1);};
+ document.getElementById('popClose').onclick=function(){pop.classList.remove('open');};
+}
+
+function confirmMerge(o){
+ var same=state.owned.filter(function(x){return x.id===o.id&&x.star===o.star;});
+ if(same.length<3)return false;
+ var keepUid=state.uid++;
+ state.owned=state.owned.filter(function(x){return same.slice(0,3).indexOf(x)<0;});
+ state.formation=state.formation.map(function(u){return same.slice(0,3).some(function(x){return x.uid===u})?null:u;});
+ state.owned.push({uid:keepUid,id:o.id,star:o.star+1});
+ toast(fmt(T('merged'),{n:bname(def(o.id)),s:o.star+1}));beep(880,.15,'triangle');setTimeout(function(){beep(1320,.2,'triangle')},90);
+ render();return true;
+}
+function rollShop(){state.shop=[];for(var i=0;i<4;i++)state.shop.push(BEASTS[Math.floor(Math.random()*BEASTS.length)].id);}
+function buy(idx){var id=state.shop[idx];var b=def(id);if(state.jade<b.cost){toast(fmt(T('noJade'),{r:30+Math.min(state.stage,5)*10}));beep(180,.12);return;} state.jade-=b.cost;state.owned.push({uid:state.uid++,id:id,star:1});state.shop.splice(idx,1);state.recruited=true;try{localStorage.setItem('sd_taught','1');}catch(e){} toast(fmt(T('recruited'),{n:bname(b)}));beep(740,.09);render();}
+function showDetail(id,star){var b=def(id);var s=scaled(b,star);
+ document.getElementById('sheetBox').innerHTML='<div style="display:flex;gap:14px;align-items:flex-start"><div>'+radarSVG(s,180)+'</div><div style="flex:1"><h3>'+bname(b)+' <span style="color:var(--gold);font-size:18px">'+'★'.repeat(star)+'</span></h3><div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0"><span class="el el-'+b.el+'">'+elN(b.el)+'</span><span class="pill" style="font-size:12px">'+trN(b.tribe)+'</span><span class="pill" style="font-size:12px">'+rarN(b.rar)+T('grade')+'</span><span class="pill jade" style="font-size:12px">◆ '+b.cost+'</span></div><p class="one">'+bone(b)+'</p><p style="font-size:13px;color:var(--muted)">'+fmt(T('counters'),{a:elN(b.el),b:elN(COUNTER[b.el])})+'</p></div></div><div class="statGrid">'+AXES.map(function(a,i){return '<div><span>'+a+'</span><b class="mono">'+s[i]+'</b></div>';}).join('')+'<div><span>'+T('hpFull')+'</span><b class="mono">'+hpOf(s)+'</b></div><div><span>'+T('starMult')+'</span><b class="mono">'+(star===1?'×1':star===2?'×1.8':'×3')+'</b></div></div><button class="closeBtn" id="sheetClose">'+T('close')+'</button>';
+ document.getElementById('sheet').classList.add('open');
+ document.getElementById('sheetClose').onclick=function(){document.getElementById('sheet').classList.remove('open');};
+}
+document.getElementById('sheet').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+document.getElementById('cardPop').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+document.getElementById('refreshBtn').onclick=function(){if(state.jade<5){toast(T('refreshNo'));return;} state.jade-=5;rollShop();beep(520,.06);render();};
+document.querySelectorAll('#langs button').forEach(function(b){b.onclick=function(){lang=b.getAttribute('data-lang');try{localStorage.setItem('sd_lang',lang);}catch(e){} applyLang();render();beep(700,.05);};});
+/* ================= BATTLE (instant sim + CSS replay) ================= */
+function buildTeam(isEnemy){
+ var list=[];
+ if(isEnemy){var si=Math.min(state.stage,5)-1;var esc=state.stage>5?1+(state.stage-5)*0.2:1;
+  STAGEFOES[si].forEach(function(f,i){var b=def(f[0]);var s=scaled(b,f[1]);if(esc>1)s=s.map(function(v){return Math.round(v*esc)});list.push(mkFighter(b,s,f[1],i,isEnemy));});
+ } else {
+  var syn=activeSynergy();
+  state.formation.forEach(function(uid,i){if(!uid)return;var o=state.owned.find(function(x){return x.uid===uid});var b=def(o.id);var s=scaled(b,o.star).slice();
+   if(i<3)s[1]=Math.round(s[1]*1.2); if(i>=6)s[0]=Math.round(s[0]*1.15);
+   if(syn.five)s[0]+=15; if(syn.yao&&b.tribe==='妖')s[2]=Math.round(s[2]*1.2);
+   list.push(mkFighter(b,s,o.star,i,isEnemy));});
+ }
+ return list;
+}
+function mkFighter(b,s,star,pos,isEnemy){return {b:b,name:bname(b),kanji:b.kanji,el:b.el,tribe:b.tribe,stats:s,hp:hpOf(s),max:hpOf(s),star:star,pos:pos,enemy:isEnemy,alive:true,koT:0};}
+function fighterKey(f){return (f.enemy?'e':'m')+f.pos;}
+function simulate(my,foe){
+ var events=[],logs=[],t=350,turn=0,guard=0;
+ var order=my.concat(foe).sort(function(a,b){return b.stats[2]-a.stats[2];});
+ var syn=activeSynergy();
+ if(syn.five)logs.push({t:60,html:T('synFiveLog'),cls:'elx'});
+ if(syn.yao)logs.push({t:120,html:T('synYaoLog'),cls:'elx'});
+ while(my.some(function(f){return f.alive})&&foe.some(function(f){return f.alive})&&guard<200){
+  guard++;
+  var atk=order[turn%order.length];turn++;
+  if(!atk.alive)continue;
+  var targets=(atk.enemy?my:foe).filter(function(f){return f.alive});
+  targets.sort(function(a,b){return a.pos-b.pos;});
+  var tgt=targets[0];
+  var isCounter=COUNTER[atk.el]===tgt.el;
+  var crit=Math.random()*100<atk.stats[5]/3;
+  var base=atk.stats[0]*(100/(100+tgt.stats[1]));
+  var dmg=Math.max(1,Math.round(base*4*(isCounter?1.3:1)*(crit?1.6:1)*(0.9+Math.random()*0.2)));
+  tgt.hp-=dmg;
+  var ko=false;
+  if(tgt.hp<=0&&tgt.alive){tgt.alive=false;tgt.koT=t;ko=true;}
+  events.push({t:t,atk:atk,tgt:tgt,dmg:dmg,crit:crit,counter:isCounter,ko:ko,pctAfter:Math.max(0,tgt.hp/tgt.max*100)});
+  logs.push({t:t,html:(atk.enemy?'🔴':'🟢')+' <b>'+atk.name+'</b> → '+tgt.name+': <b>'+dmg+'</b> '+T('dmgW')+(isCounter?' <span class="elx">'+T('counterT')+'</span>':'')+(crit?' <span class="crit">'+T('critT')+'</span>':'')+(ko?' <span class="kill">'+T('koT')+'</span>':''),cls:''});
+  t+=250;
+ }
+ var win=foe.every(function(f){return !f.alive});
+ if(!win&&!my.some(function(f){return f.alive}))win=false;
+ else if(!win){var mh=my.reduce(function(a,f){return a+Math.max(0,f.hp);},0),fh=foe.reduce(function(a,f){return a+Math.max(0,f.hp);},0);win=mh>fh;}
+ return {events:events,logs:logs,duration:t+650,win:win};
+}
+var lastBattle=null;
+function renderFighters(my,foe){
+ function html(f){return '<div class="fighter '+(f.enemy?'enemy':'')+'" id="f-'+fighterKey(f)+'"><span class="statusTag">'+T('stun')+'</span><div style="display:flex;gap:7px;align-items:center"><span class="face idle" style="background:'+ELBG[f.el]+'">'+f.kanji+'</span><span style="min-width:0"><b>'+f.name+'</b> <span style="color:var(--gold);font-size:11px">'+'★'.repeat(f.star)+'</span><br><span class="el el-'+f.el+'" style="font-size:10px;padding:1px 6px">'+elN(f.el)+'</span> <span class="mono" style="font-size:12px">'+f.max+'/'+f.max+'</span></span></div><div class="bar"><i style="width:100%"></i></div><div class="fxLayer"></div></div>';}
+ document.getElementById('myTeam').innerHTML=my.map(html).join('');
+ document.getElementById('foeTeam').innerHTML=foe.map(html).join('');
+}
+function replayFX(scale){
+ if(!lastBattle)return;
+ var my=lastBattle.my,foe=lastBattle.foe,sim=lastBattle.sim;
+ var dur=Math.round(sim.duration*scale);
+ renderFighters(my,foe);
+ var css='';
+ function pct(t){return (t*scale/dur*100).toFixed(2);}
+ my.concat(foe).forEach(function(f){
+  var key=fighterKey(f);
+  var hits=sim.events.filter(function(e){return e.tgt===f;});
+  var stops='0%{width:100%}';
+  hits.forEach(function(e){stops+=(pct(e.t)+'%{width:'+e.pctAfter.toFixed(1)+'%}');});
+  stops+='100%{width:'+Math.max(0,f.hp/f.max*100).toFixed(1)+'%}';
+  css+='@keyframes hp_'+key+'{'+stops+'}';
+  var el=document.getElementById('f-'+key);if(!el)return;
+  var bar=el.querySelector('.bar i');
+  bar.style.animation='hp_'+key+' '+dur+'ms linear both';
+  if(f.hp/f.max<0.3)bar.classList.add('low');
+  var fx=el.querySelector('.fxLayer');
+  hits.forEach(function(e){
+   var fl=document.createElement('span');fl.className='hitFx';fl.style.animationDelay=Math.round(e.t*scale)+'ms';fx.appendChild(fl);
+   var pm=document.createElement('span');pm.className='painFx';pm.textContent='💢';pm.style.animationDelay=Math.round(e.t*scale)+'ms';fx.appendChild(pm);
+   var fxt=FXMAP[e.atk.b.id]||'splash';
+   for(var k=0;k<5;k++){var pt=document.createElement('span');pt.className='ptFx fx-'+fxt;var ang=(Math.random()*1.6-0.8)+(e.atk.enemy?Math.PI:0),dd=20+Math.random()*26;pt.style.setProperty('--dx',Math.cos(ang)*dd+'px');pt.style.setProperty('--dy',Math.sin(ang)*dd*.7+'px');pt.style.animationDelay=Math.round(e.t*scale+k*32)+'ms';fx.appendChild(pt);}
+   var pp=document.createElement('span');pp.className='pop';pp.textContent=(e.crit?'バキッ!':e.counter?'ズドン!':e.dmg>120?'ドン!':'ポン!')+(e.ko?' '+T('koPop'):'');if(e.crit)pp.style.color='#e8c15a';else if(e.counter)pp.style.color='#4db8e8';pp.style.animationDelay=Math.round(e.t*scale)+'ms';fx.appendChild(pp);
+  });
+  var atks=sim.events.filter(function(e){return e.atk===f;});
+  if(atks.length){var mstops='0%{transform:translate(0,0) scale(1) rotate(0deg)}';var mt=MOTION[FXMOTION[FXMAP[f.b.id]||'splash']];atks.forEach(function(e){var dir=f.enemy?-1:1;var peak=mt.split('{d}').join(dir);mstops+=pct(e.t)+'%{transform:translate(0,0) scale(1) rotate(0deg)}'+Math.min(99.9,parseFloat(pct(e.t+95)))+'%{transform:'+peak+'}'+Math.min(99.95,parseFloat(pct(e.t+210)))+'%{transform:translate(0,0) scale(1) rotate(0deg)}';});mstops+='100%{transform:translate(0,0) scale(1) rotate(0deg)}';css+='@keyframes mv_'+key+'{'+mstops+'}';el.style.animation='mv_'+key+' '+dur+'ms linear both';}
+  var face=el.querySelector('.face');
+  if(!f.alive&&f.koT){face.style.animation='fallDown .55s ease-in '+Math.round(f.koT*scale)+'ms both';}
+  else if((sim.win&&!f.enemy)||(!sim.win&&f.enemy)){face.style.animation='victBounce .55s ease-out '+dur+'ms 3';}
+  var num=el.querySelector('.mono');
+  num.textContent=Math.max(0,Math.round(f.hp))+'/'+f.max;
+  num.style.animation='numIn .3s ease '+dur+'ms both';
+ });
+ var stEl=document.getElementById('battleFx');stEl.textContent=css;
+ var log=document.getElementById('battleLog');log.innerHTML='';
+ sim.logs.forEach(function(l){
+  var d=document.createElement('div');d.className='logLine '+(l.cls||'');d.innerHTML=l.html;d.style.animationDelay=Math.round(l.t*scale)+'ms';log.appendChild(d);
+ });
+ var res=document.getElementById('battleResult');
+ res.textContent=sim.win?T('victory'):T('defeat');
+ res.style.color=sim.win?'var(--jade)':'var(--danger)';
+ res.style.animation='none';void res.offsetWidth;
+ res.style.animation='logIn .4s ease '+dur+'ms both';
+ var cb=document.getElementById('closeBattle');
+ cb.style.display='block';cb.style.animation='none';void cb.offsetWidth;
+ cb.style.animation='logIn .35s ease '+(dur+60)+'ms both';
+ setTimeout(function(){log.scrollTop=log.scrollHeight;},dur+80);
+}
+function startBattle(){
+ var my=buildTeam(false),foe=buildTeam(true);if(!my.length)return;
+ var sim=simulate(my,foe);state.fought=true;
+ lastBattle={my:my,foe:foe,sim:sim};
+ var reward=sim.win?30+Math.min(state.stage,5)*10:8;
+ state.jade+=reward;
+ if(sim.win){state.wins++;state.stage++;}
+ state.battling=false;
+ document.getElementById('battleOverlay').classList.add('open');
+ var title=document.getElementById('battleTitle');title.textContent=T('battleStart');title.style.color='var(--gold)';
+ document.getElementById('battleResult').textContent='';
+ var _taught=false;try{_taught=localStorage.getItem('sd_taught')==='1';}catch(e){} document.getElementById('battleHint').style.display=_taught?'none':'block';
+ beep(520,.09);setTimeout(function(){beep(sim.win?880:200,.22,'triangle');},sim.duration);
+ var log=document.getElementById('battleLog');
+ var fin=document.createElement('div');
+ replayFX(1);
+ fin.className='logLine crit';fin.innerHTML=fmt(sim.win?T('winLog'):T('loseLog'),{r:reward});fin.style.animationDelay=sim.duration+'ms';
+ log.appendChild(fin);
+ var clearedStage=sim.win?Math.min(state.stage-1,5):Math.min(state.stage,5);if(clearedStage<1)clearedStage=1;
+ var cer=document.getElementById('ceremony');cer.innerHTML='';
+ function chip(html,delay,gold){var c=document.createElement('span');c.className='cerChip'+(gold?' gold':'');c.innerHTML=html;c.style.animationDelay=delay+'ms';cer.appendChild(c);}
+ if(sim.win){chip('🏆 '+T('clearW')+' · '+T('stageNames')[clearedStage-1],sim.duration);chip('✦ '+T('winW')+' +1',sim.duration+380);}
+ chip('◆ '+T('jade')+' +<span id="cerJadeNum">0</span>',sim.duration+(sim.win?760:0),true);
+ setTimeout(function(){var el=document.getElementById('cerJadeNum');if(!el)return;var v=0;var iv=setInterval(function(){v+=Math.max(1,Math.round(reward/14));if(v>=reward){v=reward;clearInterval(iv);}el.textContent=v;},42);},sim.duration+(sim.win?760:0));
+ render();
+}
+document.getElementById('fightBtn').onclick=startBattle;
+document.getElementById('speedBtn').onclick=function(){state.speed=state.speed===1?2:1;this.textContent=state.speed===2?T('slow'):T('speed');if(lastBattle&&document.getElementById('battleOverlay').classList.contains('open'))replayFX(state.speed===2?0.45:1);};
+document.getElementById('closeBattle').onclick=function(){document.getElementById('battleOverlay').classList.remove('open');render();};
+
+/* starter */
+state.owned.push({uid:state.uid++,id:'kappa',star:1},{uid:state.uid++,id:'neko',star:1});
+state.formation[1]=1;state.formation[7]=2;
+rollShop();applyLang();render();
+</script>
+
+<!-- DAWN TESTER UNLOCK (canon: TESTER UNLOCK CODE, DAWN222) -->
+<style>
+.dawn-redeem{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;min-width:0;margin:8px auto;padding:7px 9px;border:1px solid rgba(160,140,90,.45);border-radius:10px;background:rgba(20,18,12,.55);font-size:12px;line-height:1.35;box-sizing:border-box}
+.dawn-redeem .dr-label{font-weight:700;letter-spacing:.04em;opacity:.85;white-space:nowrap}
+.dawn-redeem input{flex:1 1 110px;min-width:0;max-width:190px;padding:6px 8px;border-radius:7px;border:1px solid rgba(160,140,90,.5);background:rgba(0,0,0,.35);color:inherit;font-size:12px;text-transform:uppercase}
+.dawn-redeem button{flex:0 0 auto;padding:6px 10px;border-radius:7px;border:1px solid rgba(160,140,90,.6);background:rgba(120,95,40,.35);color:inherit;font-size:12px;cursor:pointer;min-height:32px}
+.dawn-redeem .dr-msg{flex:1 1 100%;min-width:0;word-break:break-word;opacity:.95}
+.dawn-redeem .dr-msg.ok{color:#9fe08a}.dawn-redeem .dr-msg.bad{color:#ff9d8a}
+.dawn-redeem .dr-state{opacity:.85;white-space:nowrap}
+</style>
+<script>
+(function(){
+"use strict";
+var FLAG="dawn-tester-unlock", LANGKEY="sd_lang";
+var S={
+ zh:{label:"兌換碼",btn:"兌換",ph:"輸入兌換碼",ok:"✓ 測試解鎖已開啟 — 付費面已切換為測試購買",bad:"✗ 兌換碼無效",on:"測試解鎖：開啟中",clear:"清除測試解鎖",cleared:"已清除測試解鎖",testBuy:"測試購買"},
+ en:{label:"Redeem code",btn:"Redeem",ph:"Enter code",ok:"✓ Tester unlock on — paid surfaces now use Test purchase",bad:"✗ Invalid code",on:"Tester unlock: ON",clear:"Clear tester unlock",cleared:"Tester unlock cleared",testBuy:"Test purchase"},
+ ja:{label:"交換コード",btn:"交換",ph:"コードを入力",ok:"✓ テスト解錠オン — 有料面はテスト購入に切替",bad:"✗ コードが無効です",on:"テスト解錠：オン",clear:"テスト解錠を解除",cleared:"テスト解錠を解除しました",testBuy:"テスト購入"},
+ ko:{label:"교환 코드",btn:"교환",ph:"코드 입력",ok:"✓ 테스터 잠금 해제됨 — 유료 화면이 테스트 구매로 전환",bad:"✗ 코드가 올바르지 않습니다",on:"테스터 해제: 켜짐",clear:"테스터 해제 지우기",cleared:"테스터 해제를 지웠습니다",testBuy:"테스트 구매"}
+};
+function curLang(){try{var v=localStorage.getItem(LANGKEY)||"";if(v.indexOf("en")===0)return"en";if(v.indexOf("ja")===0)return"ja";if(v.indexOf("ko")===0)return"ko";if(v)return"zh";}catch(e){}var h=(document.documentElement.lang||"").toLowerCase();if(h.indexOf("en")===0)return"en";if(h.indexOf("ja")===0)return"ja";if(h.indexOf("ko")===0)return"ko";return"zh";}
+function unlocked(){try{return !!localStorage.getItem(FLAG);}catch(e){return false;}}
+window.dawnTesterUnlocked=unlocked;
+function fire(){try{document.dispatchEvent(new CustomEvent("dawn-tester-change",{detail:{unlocked:unlocked()}}));}catch(e){}}
+function scanPacks(){var t=S[curLang()];document.querySelectorAll("[data-pack-buy]").forEach(function(b){if(b.getAttribute("data-dawn-orig")===null)b.setAttribute("data-dawn-orig",b.textContent);if(unlocked()){b.textContent=t.testBuy;b.setAttribute("data-dawn-tester","1");}else{b.textContent=b.getAttribute("data-dawn-orig");b.removeAttribute("data-dawn-tester");}});}
+var box=null,msgEl=null,lastLang=null;
+function render(msg,kind){
+ var t=S[curLang()];lastLang=curLang();if(!box)return;
+ box.innerHTML="";
+ var lab=document.createElement("span");lab.className="dr-label";lab.textContent=t.label;box.appendChild(lab);
+ if(unlocked()){
+   var st=document.createElement("span");st.className="dr-state";st.textContent=t.on;box.appendChild(st);
+   var cl=document.createElement("button");cl.type="button";cl.id="dawnRedeemClear";cl.textContent=t.clear;
+   cl.addEventListener("click",function(){try{localStorage.removeItem(FLAG);}catch(e){}fire();render(S[curLang()].cleared,"ok");scanPacks();});
+   box.appendChild(cl);
+ }else{
+   var inp=document.createElement("input");inp.id="dawnRedeemInput";inp.type="text";inp.placeholder=t.ph;inp.autocomplete="off";inp.setAttribute("aria-label",t.label);
+   inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();go();}});
+   box.appendChild(inp);
+   var btn=document.createElement("button");btn.type="button";btn.id="dawnRedeemBtn";btn.textContent=t.btn;
+   btn.addEventListener("click",go);box.appendChild(btn);
+   function go(){var v=(inp.value||"").trim().toUpperCase();if(v==="DAWN222"){try{localStorage.setItem(FLAG,"1");}catch(e){}fire();render(S[curLang()].ok,"ok");scanPacks();}else{render(S[curLang()].bad,"bad");}}
+ }
+ if(msg){msgEl=document.createElement("span");msgEl.className="dr-msg "+(kind||"");msgEl.id="dawnRedeemMsg";msgEl.textContent=msg;box.appendChild(msgEl);}
+}
+function mount(){
+ if(box)return true;
+ var after=null;
+ var dl=document.querySelector("[data-lang]");
+ if(dl){after=dl.closest(".langbar,.langseg,.langs,.langrow")||dl.parentElement;}
+ if(!after){var sel=document.getElementById("langSel");if(sel)after=sel;}
+ if(!after){var lb=document.querySelector(".langBtn");if(lb)after=lb.closest(".ctrls")||lb.parentElement;}
+ if(!after){after=document.querySelector("header,.topstrip,.head,.topbar");}
+ try{var gd=0;while(after&&after.parentElement&&gd<4){var ps=getComputedStyle(after.parentElement);if((ps.display==="flex"||ps.display==="inline-flex")&&ps.flexDirection.indexOf("row")===0){after=after.parentElement;gd++;}else break;}}catch(e){}
+ box=document.createElement("div");box.className="dawn-redeem";box.id="dawnRedeem";
+ if(after&&after.parentNode){after.parentNode.insertBefore(box,after.nextSibling);}
+ else{box.style.position="fixed";box.style.left="8px";box.style.bottom="8px";box.style.zIndex="9999";box.style.maxWidth="calc(100vw - 16px)";document.body.appendChild(box);}
+ render();scanPacks();
+ try{new MutationObserver(function(){scanPacks();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+ setInterval(function(){if(curLang()!==lastLang)render();},800);
+ return true;
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){mount();});
+else mount();
+setTimeout(mount,600);setTimeout(mount,1800);
+})();
+</script>
+<!-- /DAWN TESTER UNLOCK -->
+
+</body>
+</html>
