@@ -4,27 +4,8 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="dark light"/>
-<link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-<link rel="manifest" href="/manifest.webmanifest" />
-<meta name="theme-color" content="#000000" />
+<link rel="icon" href="data:,"/>
 <title>玉降獸鬥 — JadeFall Beastbrawl</title>
-<meta name="description" content="玉降系列獸鬥對戰遊戲 — 收服、養成、指揮靈獸對決。免費即玩｜繁中・English・日本語・한국어" />
-<meta property="og:title" content="獸鬥 Beastbrawl｜玉降 JadeFall" />
-<meta property="og:description" content="玉降系列獸鬥對戰遊戲 — 收服、養成、指揮靈獸對決。免費即玩｜繁中・English・日本語・한국어" />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://beastbrawl.dawnstudio.app/" />
-<meta property="og:site_name" content="Dawn Studio" />
-<meta property="og:image" content="https://beastbrawl.dawnstudio.app/og.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="獸鬥 Beastbrawl logo" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="獸鬥 Beastbrawl｜玉降 JadeFall" />
-<meta name="twitter:description" content="玉降系列獸鬥對戰遊戲 — 收服、養成、指揮靈獸對決。免費即玩｜繁中・English・日本語・한국어" />
-<meta name="twitter:image" content="https://beastbrawl.dawnstudio.app/og.png" />
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Serif+TC:wght@600;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -163,6 +144,15 @@ button{font-family:inherit;cursor:pointer}
 .tileFace{font-size:19px;font-weight:900;width:33px;height:33px;display:grid;place-items:center;border-radius:8px;border:2px solid var(--line);margin-top:5px}
 .tileName{display:block;font-weight:900;font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;line-height:1.2}
 .tileEl{display:block;font-size:10.5px;font-weight:700;margin-top:0;line-height:1.25}
+/* 窄屏招募 deck：唔疊壓、唔旋轉，卡名同 pill 完整入卡（須喺基礎 deck/tile 規則之後先唔俾級聯蓋過） */
+@media (max-width:480px){
+ .deck{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;height:auto!important;min-height:106px}
+ .tile{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;min-height:94px;transform:none!important}
+ .tileCost{top:3px!important;left:3px!important;padding:2px 6px;font-size:11px}
+ .tileKey{top:3px!important;right:3px!important;padding:2px 6px;font-size:11px}
+ .tileFace{margin-top:19px}
+ .tileName{white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere;font-size:12px}
+}
 .cardPop{position:fixed;inset:0;background:#00000099;z-index:65;display:none;align-items:center;justify-content:center;padding:18px}
 .cardPop.open{display:flex}
 .popCard{background:var(--bg2);width:min(330px,92vw);border:2.5px solid var(--bronze);border-radius:16px;padding:14px;animation:popSpring .38s cubic-bezier(.34,1.56,.64,1);box-shadow:0 18px 50px #000000aa}
@@ -336,6 +326,25 @@ function fmt(s,obj){return s.replace(/\{(\w)\}/g,function(m,k){return obj[k];});
 /* ================= GAME ================= */
 var state={jade:60,stage:1,wins:0,owned:[],formation:[null,null,null,null,null,null,null,null,null],shop:[],selected:null,uid:1,speed:1,battling:false,fought:false,recruited:false};
 function def(id){for(var i=0;i<BEASTS.length;i++)if(BEASTS[i].id===id)return BEASTS[i];}
+/* ================= SAVE (shoudou-save-v1) ================= */
+var SAVE_KEY='shoudou-save-v1';
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,jade:state.jade,stage:state.stage,wins:state.wins,uid:state.uid,fought:!!state.fought,recruited:!!state.recruited,owned:state.owned.map(function(o){return {uid:o.uid,id:o.id,star:o.star};}),formation:state.formation.slice()}));}catch(e){}}
+function loadGame(){
+ try{
+  var raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;
+  var d=JSON.parse(raw);if(!d||d.v!==1)return false;
+  if(typeof d.jade!=='number'||!(d.jade>=0)||typeof d.stage!=='number'||!(d.stage>=1)||typeof d.wins!=='number'||!(d.wins>=0))return false;
+  if(!Array.isArray(d.owned)||!Array.isArray(d.formation)||d.formation.length!==9)return false;
+  var uidMap={},owned=[],counter=1;
+  for(var i=0;i<d.owned.length;i++){var o=d.owned[i];if(!o||!def(o.id))return false;var star=Math.max(1,Math.min(3,Math.round(o.star)||1));var nu=counter++;if(typeof o.uid==='number')uidMap[o.uid]=nu;owned.push({uid:nu,id:o.id,star:star});}
+  var formation=d.formation.map(function(u){if(u==null)return null;var nu=uidMap[u];return nu?nu:null;});
+  state.jade=Math.floor(d.jade);state.stage=Math.floor(d.stage);state.wins=Math.floor(d.wins);
+  state.owned=owned;state.formation=formation;state.uid=counter;
+  if(typeof d.uid==='number'&&Math.floor(d.uid)>=counter)state.uid=Math.floor(d.uid);
+  state.fought=!!d.fought;state.recruited=!!d.recruited;
+  return true;
+ }catch(e){return false;}
+}
 function scaled(b,star){var m=star===2?1.8:star===3?3:1;return b.stats.map(function(v){return Math.round(v*m)});}
 function hpOf(stats){return stats[3]*10;}
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none'},2200);}
@@ -385,10 +394,10 @@ function render(){
   var row=i<3?T('front'):i<6?T('mid'):T('back');slot.innerHTML='<span class="rowTag">'+row+'</span>';
   if(uid){var o=state.owned.find(function(x){return x.uid===uid});var b=def(o.id);var s=scaled(b,o.star);
    slot.classList.add('filled');slot.innerHTML+='<div class="face idle" style="background:'+ELBG[b.el]+';animation-delay:'+(i*.17)+'s">'+b.kanji+'</div><div class="nm">'+bname(b)+' <span class="stars">'+'★'.repeat(o.star)+'</span></div><div class="hpbar"><i style="width:100%"></i></div><span class="pill" style="font-size:10.5px;padding:2px 6px">'+T('hp')+' '+hpOf(s)+'</span>';
-   slot.onclick=function(){state.formation[i]=null;render();beep(300,.06);};
+   slot.onclick=function(){state.formation[i]=null;saveGame();render();beep(300,.06);};
   } else {
    slot.innerHTML+='<div class="plusSign">＋</div><div style="font-size:11px;color:var(--muted)">'+T('deploy')+'</div>';
-   slot.onclick=function(){if(state.selected!=null){if(state.formation.indexOf(state.selected)>=0){toast(T('already'));return;} state.formation[i]=state.selected;state.selected=null;beep(660,.07);render();}else toast(T('pickFirst'));};
+   slot.onclick=function(){if(state.selected!=null){if(state.formation.indexOf(state.selected)>=0){toast(T('already'));return;} state.formation[i]=state.selected;state.selected=null;beep(660,.07);saveGame();render();}else toast(T('pickFirst'));};
   }
   g.appendChild(slot);
  });
@@ -464,11 +473,12 @@ function confirmMerge(o){
  state.owned=state.owned.filter(function(x){return same.slice(0,3).indexOf(x)<0;});
  state.formation=state.formation.map(function(u){return same.slice(0,3).some(function(x){return x.uid===u})?null:u;});
  state.owned.push({uid:keepUid,id:o.id,star:o.star+1});
+ saveGame();
  toast(fmt(T('merged'),{n:bname(def(o.id)),s:o.star+1}));beep(880,.15,'triangle');setTimeout(function(){beep(1320,.2,'triangle')},90);
  render();return true;
 }
 function rollShop(){state.shop=[];for(var i=0;i<4;i++)state.shop.push(BEASTS[Math.floor(Math.random()*BEASTS.length)].id);}
-function buy(idx){var id=state.shop[idx];var b=def(id);if(state.jade<b.cost){toast(fmt(T('noJade'),{r:30+Math.min(state.stage,5)*10}));beep(180,.12);return;} state.jade-=b.cost;state.owned.push({uid:state.uid++,id:id,star:1});state.shop.splice(idx,1);state.recruited=true;try{localStorage.setItem('sd_taught','1');}catch(e){} toast(fmt(T('recruited'),{n:bname(b)}));beep(740,.09);render();}
+function buy(idx){var id=state.shop[idx];var b=def(id);if(state.jade<b.cost){toast(fmt(T('noJade'),{r:30+Math.min(state.stage,5)*10}));beep(180,.12);return;} state.jade-=b.cost;state.owned.push({uid:state.uid++,id:id,star:1});state.shop.splice(idx,1);state.recruited=true;try{localStorage.setItem('sd_taught','1');}catch(e){} toast(fmt(T('recruited'),{n:bname(b)}));beep(740,.09);saveGame();render();}
 function showDetail(id,star){var b=def(id);var s=scaled(b,star);
  document.getElementById('sheetBox').innerHTML='<div style="display:flex;gap:14px;align-items:flex-start"><div>'+radarSVG(s,180)+'</div><div style="flex:1"><h3>'+bname(b)+' <span style="color:var(--gold);font-size:18px">'+'★'.repeat(star)+'</span></h3><div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0"><span class="el el-'+b.el+'">'+elN(b.el)+'</span><span class="pill" style="font-size:12px">'+trN(b.tribe)+'</span><span class="pill" style="font-size:12px">'+rarN(b.rar)+T('grade')+'</span><span class="pill jade" style="font-size:12px">◆ '+b.cost+'</span></div><p class="one">'+bone(b)+'</p><p style="font-size:13px;color:var(--muted)">'+fmt(T('counters'),{a:elN(b.el),b:elN(COUNTER[b.el])})+'</p></div></div><div class="statGrid">'+AXES.map(function(a,i){return '<div><span>'+a+'</span><b class="mono">'+s[i]+'</b></div>';}).join('')+'<div><span>'+T('hpFull')+'</span><b class="mono">'+hpOf(s)+'</b></div><div><span>'+T('starMult')+'</span><b class="mono">'+(star===1?'×1':star===2?'×1.8':'×3')+'</b></div></div><button class="closeBtn" id="sheetClose">'+T('close')+'</button>';
  document.getElementById('sheet').classList.add('open');
@@ -476,7 +486,7 @@ function showDetail(id,star){var b=def(id);var s=scaled(b,star);
 }
 document.getElementById('sheet').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
 document.getElementById('cardPop').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
-document.getElementById('refreshBtn').onclick=function(){if(state.jade<5){toast(T('refreshNo'));return;} state.jade-=5;rollShop();beep(520,.06);render();};
+document.getElementById('refreshBtn').onclick=function(){if(state.jade<5){toast(T('refreshNo'));return;} state.jade-=5;rollShop();beep(520,.06);saveGame();render();};
 document.querySelectorAll('#langs button').forEach(function(b){b.onclick=function(){lang=b.getAttribute('data-lang');try{localStorage.setItem('sd_lang',lang);}catch(e){} applyLang();render();beep(700,.05);};});
 /* ================= BATTLE (instant sim + CSS replay) ================= */
 function buildTeam(isEnemy){
@@ -586,6 +596,7 @@ function startBattle(){
  var reward=sim.win?30+Math.min(state.stage,5)*10:8;
  state.jade+=reward;
  if(sim.win){state.wins++;state.stage++;}
+ saveGame();
  state.battling=false;
  document.getElementById('battleOverlay').classList.add('open');
  var title=document.getElementById('battleTitle');title.textContent=T('battleStart');title.style.color='var(--gold)';
@@ -601,17 +612,19 @@ function startBattle(){
  var cer=document.getElementById('ceremony');cer.innerHTML='';
  function chip(html,delay,gold){var c=document.createElement('span');c.className='cerChip'+(gold?' gold':'');c.innerHTML=html;c.style.animationDelay=delay+'ms';cer.appendChild(c);}
  if(sim.win){chip('🏆 '+T('clearW')+' · '+T('stageNames')[clearedStage-1],sim.duration);chip('✦ '+T('winW')+' +1',sim.duration+380);}
- chip('◆ '+T('jade')+' +<span id="cerJadeNum">0</span>',sim.duration+(sim.win?760:0),true);
- setTimeout(function(){var el=document.getElementById('cerJadeNum');if(!el)return;var v=0;var iv=setInterval(function(){v+=Math.max(1,Math.round(reward/14));if(v>=reward){v=reward;clearInterval(iv);}el.textContent=v;},42);},sim.duration+(sim.win?760:0));
+ chip('◆ '+T('jade')+' +'+reward,sim.duration+(sim.win?760:0),true);
  render();
 }
 document.getElementById('fightBtn').onclick=startBattle;
 document.getElementById('speedBtn').onclick=function(){state.speed=state.speed===1?2:1;this.textContent=state.speed===2?T('slow'):T('speed');if(lastBattle&&document.getElementById('battleOverlay').classList.contains('open'))replayFX(state.speed===2?0.45:1);};
 document.getElementById('closeBattle').onclick=function(){document.getElementById('battleOverlay').classList.remove('open');render();};
 
-/* starter */
-state.owned.push({uid:state.uid++,id:'kappa',star:1},{uid:state.uid++,id:'neko',star:1});
-state.formation[1]=1;state.formation[7]=2;
+/* starter / restore save */
+if(!loadGame()){
+ state.owned.push({uid:state.uid++,id:'kappa',star:1},{uid:state.uid++,id:'neko',star:1});
+ state.formation[1]=1;state.formation[7]=2;
+ saveGame();
+}
 rollShop();applyLang();render();
 </script>
 
@@ -639,7 +652,7 @@ function curLang(){try{var v=localStorage.getItem(LANGKEY)||"";if(v.indexOf("en"
 function unlocked(){try{return !!localStorage.getItem(FLAG);}catch(e){return false;}}
 window.dawnTesterUnlocked=unlocked;
 function fire(){try{document.dispatchEvent(new CustomEvent("dawn-tester-change",{detail:{unlocked:unlocked()}}));}catch(e){}}
-function scanPacks(){var t=S[curLang()];document.querySelectorAll("[data-pack-buy]").forEach(function(b){if(b.getAttribute("data-dawn-orig")===null)b.setAttribute("data-dawn-orig",b.textContent);if(unlocked()){b.textContent=t.testBuy;b.setAttribute("data-dawn-tester","1");}else{b.textContent=b.getAttribute("data-dawn-orig");b.removeAttribute("data-dawn-tester");}});}
+function scanPacks(){var t=S[curLang()];document.querySelectorAll("[data-pack-buy]").forEach(function(b){if(b.getAttribute("data-dawn-orig")===null)b.setAttribute("data-dawn-orig",b.textContent);if(unlocked()){if(b.textContent!==t.testBuy)b.textContent=t.testBuy;b.setAttribute("data-dawn-tester","1");}else{var orig=b.getAttribute("data-dawn-orig");if(orig!==null&&b.textContent!==orig)b.textContent=orig;b.removeAttribute("data-dawn-tester");}});}
 var box=null,msgEl=null,lastLang=null;
 function render(msg,kind){
  var t=S[curLang()];lastLang=curLang();if(!box)return;
