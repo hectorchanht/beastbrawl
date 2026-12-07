@@ -216,11 +216,11 @@ button{font-family:inherit;cursor:pointer}
 .battleHint{flex:none;text-align:center;color:var(--muted);font-size:12px;margin-bottom:4px}
 /* ===== 鎖定 LOCK (GAME FOCUS LOCK, Hector 2026-11-21) — top corner, 44px hit, 22px icon, icon = current state ===== */
 .topbar{padding-right:60px}
-.lockBtn{position:fixed;top:calc(4px + env(safe-area-inset-top));right:8px;z-index:61;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);color:var(--muted)}
-.lockBtn svg{width:22px;height:22px;display:block}
-.lockBtn.on{background:var(--jade);border-color:var(--jade);color:#06231a}
-html.scrollLocked,html.scrollLocked body{overscroll-behavior:none;touch-action:none}
-html.scrollLocked .log{overflow-y:hidden;touch-action:none}
+.lockHost{position:fixed;top:calc(4px + env(safe-area-inset-top));right:8px;z-index:61;--dfl-on:var(--jade);--dfl-on-ink:#06231a}
+.lockHost .dawn-lock-toggle{border-radius:50%;border:1.5px solid var(--line);background:var(--panel);color:var(--muted)}
+.lockHost .dawn-lock-toggle[aria-pressed=true]{background:var(--jade);border-color:var(--jade);color:#06231a}
+html.dawn-focus-locked,html.dawn-focus-locked body{touch-action:none}
+html.dawn-focus-locked .log{overflow-y:hidden;touch-action:none}
 /* ===== 難度 difficulty (start screen) ===== */
 .diffRow{flex:none;display:flex;gap:6px;align-items:stretch}
 .diffRow .dLab{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.12em;margin-right:4px}
@@ -259,7 +259,7 @@ html.scrollLocked .log{overflow-y:hidden;touch-action:none}
   </div>
 </div>
 
-<button type="button" class="lockBtn" id="lockBtn" aria-pressed="false" data-state="unlocked"></button>
+<div class="lockHost" id="lockHost"></div>
 
 <div class="stage">
   <div class="heroRow">
@@ -315,6 +315,7 @@ html.scrollLocked .log{overflow-y:hidden;touch-action:none}
 <div class="sheet" id="sheet"><div class="sheetBox" id="sheetBox"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
 <script>
 /* ================= DATA ================= */
 var BEASTS=[
@@ -421,7 +422,7 @@ function applyLang(){
  document.getElementById('closeBattle').textContent=T('backForm');
  document.getElementById('battleHint').textContent=T('battleHint');
  document.querySelectorAll('#langs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lang')===lang);});
- if(document.getElementById('lockBtn').innerHTML)setLock(scrollLocked);
+ if(LOCK)LOCK.relabel();
 }
 function render(){
  document.getElementById('jadeVal').textContent=state.jade;
@@ -675,29 +676,23 @@ function startBattle(){
 }
 document.getElementById('fightBtn').onclick=startBattle;
 document.getElementById('speedBtn').onclick=function(){state.speed=state.speed===1?2:1;this.textContent=state.speed===2?T('slow'):T('speed');if(lastBattle&&document.getElementById('battleOverlay').classList.contains('open'))replayFX(state.speed===2?0.45:1);};
-document.getElementById('closeBattle').onclick=function(){document.getElementById('battleOverlay').classList.remove('open');if(roundLive||scrollLocked)lockEvent('roundEnd');render();};
+document.getElementById('closeBattle').onclick=function(){document.getElementById('battleOverlay').classList.remove('open');if(roundLive||isLocked())lockEvent('roundEnd');render();};
 
 /* ================= 鎖定 LOCK =================
-   roundStart → locked (auto-pin) · roundEnd → unlocked (results/log can scroll) · toggle → flip (manual override).
-   While locked nothing on the page scrolls or shifts under the player's finger. */
-var LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-var UNLOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.9-.9"/></svg>';
-var scrollLocked=false,lockEndTimer=null,roundLive=false;
-function nextScrollLock(locked,ev){return ev==='roundStart'?true:ev==='roundEnd'?false:!locked;}
-function setLock(v){
- scrollLocked=!!v;var b=document.getElementById('lockBtn');
- document.documentElement.classList.toggle('scrollLocked',scrollLocked);
- b.classList.toggle('on',scrollLocked);b.setAttribute('aria-pressed',String(scrollLocked));b.setAttribute('data-state',scrollLocked?'locked':'unlocked');
- b.innerHTML=scrollLocked?LOCK_SVG:UNLOCK_SVG;var lab=T(scrollLocked?'lockOn':'lockOff');b.setAttribute('aria-label',lab);b.title=lab;
-}
-function lockEvent(ev){if(ev==='roundStart')roundLive=true;if(ev==='roundEnd'){roundLive=false;clearTimeout(lockEndTimer);lockEndTimer=null;}setLock(nextScrollLock(scrollLocked,ev));}
+   The shared Dawn Focus Lock (dawnstudio.app/lib/dawn-focus-lock/v1) owns the toggle, its icon and the page pin:
+   roundStart → locked · roundEnd → unlocked (results/log can scroll) · toggle → flip (manual override).
+   This game only says WHEN a round starts and ends (roundLive + the end-of-replay timer). */
+var lockEndTimer=null,roundLive=false,LOCK=null;
+function isLocked(){return !!(LOCK&&LOCK.locked());}
+function lockEvent(ev){if(ev==='roundStart')roundLive=true;if(ev==='roundEnd'){roundLive=false;clearTimeout(lockEndTimer);lockEndTimer=null;}if(LOCK)LOCK[ev]();}
 function lockRoundEndIn(ms){clearTimeout(lockEndTimer);lockEndTimer=setTimeout(function(){lockEvent('roundEnd');},ms);}
-document.getElementById('lockBtn').onclick=function(){lockEvent('toggle');beep(scrollLocked?420:620,.05);};
-function blockWhenLocked(e){if(scrollLocked&&e.cancelable)e.preventDefault();}
-document.addEventListener('touchmove',blockWhenLocked,{passive:false});
-document.addEventListener('wheel',blockWhenLocked,{passive:false});
-document.addEventListener('keydown',function(e){if(scrollLocked&&/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key)&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))e.preventDefault();});
-setLock(false);
+(function(){var host=document.getElementById('lockHost');
+ if(!window.DawnFocusLock){ /* never a silent half-game: say the shared lock failed to load; tap reloads */
+  host.innerHTML='<button type="button" id="lockBtn" style="width:44px;height:44px;border-radius:50%;border:1.5px solid var(--danger);background:var(--panel);color:var(--danger);font-weight:700" title="Lock failed to load — tap to reload" aria-label="Lock failed to load — tap to reload">!</button>';
+  host.firstChild.onclick=function(){location.reload();};console.error('beastbrawl: shared Dawn Focus Lock did not load');return;}
+ LOCK=DawnFocusLock.mount(host,{inline:true,surface:document.body,label:function(on){return T(on?'lockOn':'lockOff');},
+  onChange:function(on,ev){if(ev==='toggle')beep(on?420:620,.05);}});
+ LOCK.el.id='lockBtn';})();
 
 /* starter / restore save */
 if(!loadGame()){

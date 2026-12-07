@@ -83,8 +83,9 @@ async function run(c, base, vw, vh) {
 
   // ---- (i) toggle present, top corner, sizes, icon swaps on tap
   const B = await c.ev(`(()=>{const b=document.getElementById('lockBtn');if(!b)return null;const r=b.getBoundingClientRect(),s=b.querySelector('svg');const sr=s?s.getBoundingClientRect():{width:0,height:0};
-    const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {w:r.width,h:r.height,top:r.top,right:innerWidth-r.right,iw:sr.width,ih:sr.height,onTop:b.contains(hit),vw:innerWidth,scrollW:document.documentElement.scrollWidth}})()`);
+    const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {w:r.width,h:r.height,top:r.top,right:innerWidth-r.right,iw:sr.width,ih:sr.height,onTop:b.contains(hit),vw:innerWidth,scrollW:document.documentElement.scrollWidth,shared:b.hasAttribute('data-dawn-focus-lock')&&!!window.DawnFocusLock&&[...document.scripts].some(x=>x.src==='https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js')}})()`);
   if (!B) { fail(`${tag}: (i) #lockBtn missing`); return; }
+  check(B.shared, `${tag}: (i) the toggle is the shared Dawn Focus Lock (dawnstudio.app/lib/dawn-focus-lock/v1), not a private copy`);
   check(B.w >= 44 && B.h >= 44, `${tag}: (i) lock hit area ${B.w}x${B.h} >= 44px`);
   check(B.iw >= 22 && B.ih >= 22, `${tag}: (i) lock icon ${B.iw}x${B.ih} >= 22px`);
   check(B.top <= 16 && B.right <= 16, `${tag}: (i) lock sits in the top-right corner (top ${B.top}px, right gap ${B.right}px)`);
