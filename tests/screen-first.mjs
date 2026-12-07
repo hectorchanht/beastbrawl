@@ -38,7 +38,9 @@ const gearCover = () => {
   }
   return out;
 };
-const GAME = {"langKey":"sd_lang","langSel":"#langs","maxControls":18};
+// maxControls 18 -> 20 (2026-12-07): +1 GAME FOCUS LOCK toggle, +1 difficulty selector — both required on the play
+// screen by the dawn-games listing audit (Hector GOLD 2026-11-21 lock; difficulty doctrine). Settings stay behind ⚙.
+const GAME = {"langKey":"sd_lang","langSel":"#langs","maxControls":20};
 const LIB_URL = "https://dawnstudio.app/lib/dawn-game-settings/v1/dawn-game-settings.js";
 const LIB_MD5 = "9fb2de3978da844b36e9a36433ef20d9";
 

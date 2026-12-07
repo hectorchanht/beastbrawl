@@ -214,6 +214,22 @@ button{font-family:inherit;cursor:pointer}
 .coachGlow{animation:coachPulse 1.05s ease-in-out infinite!important;z-index:6}
 @keyframes coachPulse{0%,100%{box-shadow:0 0 0 0 rgba(53,201,158,0)}50%{box-shadow:0 0 0 5px rgba(53,201,158,.45)}}
 .battleHint{flex:none;text-align:center;color:var(--muted);font-size:12px;margin-bottom:4px}
+/* ===== 鎖定 LOCK (GAME FOCUS LOCK, Hector 2026-11-21) — top corner, 44px hit, 22px icon, icon = current state ===== */
+.topbar{padding-right:60px}
+.lockBtn{position:fixed;top:calc(4px + env(safe-area-inset-top));right:8px;z-index:61;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);color:var(--muted)}
+.lockBtn svg{width:22px;height:22px;display:block}
+.lockBtn.on{background:var(--jade);border-color:var(--jade);color:#06231a}
+html.scrollLocked,html.scrollLocked body{overscroll-behavior:none;touch-action:none}
+html.scrollLocked .log{overflow-y:hidden;touch-action:none}
+/* ===== 難度 difficulty (start screen) ===== */
+.diffRow{flex:none;display:flex;gap:6px;align-items:stretch}
+.diffRow .dLab{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.12em;margin-right:4px}
+.diffRow .dDots{font-size:9px;letter-spacing:2px;color:var(--muted);margin-left:4px}
+.diffRow button{flex:1;min-height:44px;background:var(--panel);color:var(--muted);border:1.5px solid var(--line);border-radius:11px;padding:3px 6px;font-weight:900;font-size:13.5px;line-height:1.2}
+.diffRow button{text-align:left;padding:3px 12px}
+.diffRow button small{display:block;font-family:"Space Mono",monospace;font-weight:700;font-size:10px;opacity:.9}
+.diffRow button.on{background:var(--panel2);color:var(--ink);border-color:var(--jade);box-shadow:inset 0 -3px 0 var(--jade)}
+.diffRow button[data-diff="hell"].on{border-color:var(--danger);color:var(--danger);box-shadow:inset 0 -3px 0 var(--danger)}
 </style>
 <style id="battleFx"></style>
 <meta name="description" content="玉降系列獸鬥對戰遊戲 — 招募、合體、升星，砌最強獸陣。免費即玩｜繁中・English・日本語・한국어" />
@@ -243,11 +259,14 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
+<button type="button" class="lockBtn" id="lockBtn" aria-pressed="false" data-state="unlocked"></button>
+
 <div class="stage">
   <div class="heroRow">
     <h1 id="heroTitle"></h1>
     <div class="ruleStrip" id="ruleStrip"></div>
   </div>
+  <div class="diffRow" id="diffRow"></div>
 
   <div class="secLabel"><span data-i="secStage">戰場</span><b>STAGE</b><span class="mono" id="stageName" style="letter-spacing:0;color:var(--ink)"></span><span style="letter-spacing:0;font-weight:400" id="rowHint"></span></div>
   <div class="stageBox" id="stageBox">
@@ -319,13 +338,21 @@ var ELCOL={'水':'#4db8e8','火':'#e86a4a','木':'#6bc96f','金':'#e8dcc0','土'
 var FXMAP={kappa:'splash',neko:'claw',tengu:'leaf',oni:'rock',luwu:'rock',hakutaku:'leaf',qiongqi:'fang',genbu:'wave',houou:'flame',tamamo:'orb',kirin:'orb',seiryu:'wave'};
 var FXMOTION={splash:'standard',claw:'dash',fang:'dash',rock:'heavy',leaf:'spin',flame:'dive',orb:'dive',wave:'standard'};
 var MOTION={standard:'translateX(calc({d} * 16px)) scale(1.07)',dash:'translateX(calc({d} * 23px)) scale(1.05)',heavy:'translateX(calc({d} * 11px)) scale(1.14)',spin:'translateX(calc({d} * 14px)) rotate(calc({d} * 350deg))',dive:'translate(calc({d} * 13px),-11px) scale(1.08)'};
+/* 難度 — player-chosen on the start screen. Concrete enemy numbers per tier (stats: 0攻 1守 2速 3命; 氣血 = 命×10).
+   esc = extra enemy strength per stage past stage 5; reward = win-jade multiplier. */
+var DIFFS={
+ norm:  {atk:1,   hp:1,   spd:1,    esc:0.2,  reward:1},
+ fierce:{atk:1.3, hp:1.35,spd:1.1,  esc:0.3,  reward:1.25},
+ hell:  {atk:1.7, hp:1.8, spd:1.25, esc:0.45, reward:1.5}
+};
+var DIFF_ORDER=['norm','fierce','hell'];
 var STAGEFOES=[[['kappa',1],['neko',1]],[['kappa',1],['neko',1],['tengu',1]],[['oni',1],['tengu',1],['luwu',1]],[['qiongqi',1],['genbu',1],['neko',2],['kappa',1]],[['tamamo',2],['houou',1],['seiryu',1],['oni',2]]];
 /* ================= I18N ================= */
 var L={
-zh:{jade:'玉',stageW:'關',winW:'勝',hero:'排陣一分鐘，<em>獸鬥</em>見真章。',rules:['五行相剋 ×1.3','前排 守+20%','後排 攻+15%','3合1 升星 ×1.8','命×10 = 氣血'],secStage:'戰場',secEnemy:'下一關對手',secSyn:'羈絆 · 五行',secForm:'九宮陣',rowHint:'前 守+20% · 後 攻+15%',secBench:'獸欄',benchHint:'點獸 → 點空格上陣 · 點格撤下 · 長按獸睇雷達',secShop:'招募',refresh:'↻ 換一批 · 5玉',fight:'⚔ 開鬥 · FIGHT',front:'前',mid:'中',back:'後',deploy:'上陣',deployed:'已上陣',hp:'命',atk:'攻',def:'守',spd:'速',benchEmpty:'獸欄空空 — 去下面招募你第一隻獸（12 玉起）',synFive:'五行流轉',synFiveD:'上陣 3 種五行 → 全隊攻 +15',synYao:'妖氣共鳴',synYaoD:'妖族 2 隻同場 → 妖族速 +20%',active:'✓ 生效中',fielded:'隻上陣',recruit:'招募',radar:'雷達',stageNames:['裂境入口','河原試煉','鬼門關','深淵獸潮','高天原決戰'],clearW:'過關',battleStart:'獸鬥開始！',victory:'勝！ VICTORY',defeat:'敗北…',dmgW:'傷',counterT:'五行相剋 ×1.3',critT:'暴擊 ×1.6',koT:'— 撃破！',koPop:'撃破',winLog:'🏆 勝利！獲得 ◆ {r} 玉',loseLog:'💤 敗北 — 安慰獎 ◆ {r} 玉，換陣再試（前排擋、後排攻）',synFiveLog:'✦ 五行流轉生效 — 全隊攻 +15',synYaoLog:'✦ 妖氣共鳴生效 — 妖族速 +20%',backForm:'返去排陣',speed:'⏩ 加速',slow:'⏸ 慢速',close:'收起',hpFull:'氣血（命×10）',starMult:'升星倍率',counters:'{a} 剋 {b}（傷害 ×1.3）',grade:'級',merged:'{n} 升到 ★{s}！數值 ×1.8',noJade:'玉唔夠 — 贏一場就有 +{r} 玉',recruited:'招募咗 {n}！去獸欄點佢上陣',already:'呢隻已經上咗陣',pickFirst:'先點獸欄揀一隻獸',refreshNo:'換一批要 5 玉，玉唔夠',stun:'氣絕',els:{'水':'水','火':'火','木':'木','金':'金','土':'土'},tribes:{'妖':'妖','神獸':'神獸','凶獸':'凶獸','羽族':'羽族','麟族':'麟族'},rars:{'銅':'銅','銀':'銀','金':'金','玉':'玉'},coachPick:'① 點獸欄一隻獸 — 揀佢上陣',coachSlot:'② 而家點戰場一個空格 — 佢即刻企上台',coachFight:'③ 撳「開鬥」— 全自動開打，留意相剋同暴擊',coachRecruit:'④ 撳下面招募卡展開 → 招募新獸',coachMerge:'⑤ 3 隻同名同星！點獸欄嗰隻即刻合體升星',coachFree:'自由作戰：贏關賺玉 → 招募 → 合體 → 推更高關',battleHint:'自動戰鬥：速定出手次序 · 五行相剋 ×1.3 · 暴擊睇運'},
-en:{jade:'Jade',stageW:'Stage',winW:'Wins',hero:'One minute to form. <em>Beasts</em> decide.',rules:['Counter ×1.3','Front DEF+20%','Back ATK+15%','Merge 3→1 Star ×1.8','VIT×10 = HP'],secStage:'Battlefield',secEnemy:'Next Enemy Team',secSyn:'Bonds · Elements',secForm:'Formation 3×3',rowHint:'Front DEF+20% · Back ATK+15%',secBench:'Bench',benchHint:'Tap beast → tap slot · tap slot to recall · long-press beast for radar',secShop:'Recruit',refresh:'↻ Reroll · 5',fight:'⚔ FIGHT',front:'F',mid:'M',back:'B',deploy:'Deploy',deployed:'Fielded',hp:'HP',atk:'ATK',def:'DEF',spd:'SPD',benchEmpty:'Bench is empty — recruit your first beast below (from 12 jade)',synFive:'Elemental Flow',synFiveD:'Field 3 elements → team ATK +15',synYao:'Yokai Resonance',synYaoD:'2 Yokai fielded → Yokai SPD +20%',active:'✓ ACTIVE',fielded:'fielded',recruit:'Recruit',radar:'Radar',stageNames:['Rift Gate','Riverbank Trial','Oni Gate','Abyss Horde','Takamagahara Final'],clearW:'CLEAR',battleStart:'BATTLE START!',victory:'VICTORY!',defeat:'DEFEAT…',dmgW:'dmg',counterT:'Counter ×1.3',critT:'CRIT ×1.6',koT:'— KO!',koPop:'KO',winLog:'🏆 Victory! Earned ◆ {r} jade',loseLog:'💤 Defeat — consolation ◆ {r} jade. Re-form: tanks front, attackers back.',synFiveLog:'✦ Elemental Flow active — team ATK +15',synYaoLog:'✦ Yokai Resonance active — Yokai SPD +20%',backForm:'Back to Formation',speed:'⏩ Speed Up',slow:'⏸ Normal',close:'Close',hpFull:'HP (VIT×10)',starMult:'Star Multiplier',counters:'{a} counters {b} (dmg ×1.3)',grade:'',merged:'{n} rose to ★{s}! Stats ×1.8',noJade:'Not enough jade — win a battle for +{r}',recruited:'Recruited {n}! Tap it in the bench to field it',already:'That beast is already fielded',pickFirst:'Pick a beast from the bench first',refreshNo:'Reroll costs 5 jade — not enough',stun:'STUN',els:{'水':'Water','火':'Fire','木':'Wood','金':'Metal','土':'Earth'},tribes:{'妖':'Yokai','神獸':'Divine','凶獸':'Fierce','羽族':'Winged','麟族':'Kirin-kind'},rars:{'銅':'Bronze','銀':'Silver','金':'Gold','玉':'Jade'},coachPick:'1. Tap a beast in the bench to pick it',coachSlot:'2. Now tap an empty stage slot — it steps onto the field',coachFight:'3. Hit FIGHT — battles are automatic; watch counters & crits',coachRecruit:'4. Tap a recruit card below to expand & recruit',coachMerge:'5. Three of a kind! Tap that beast in the bench to merge & star up',coachFree:'Free play: win stages → earn jade → recruit → merge → push higher',battleHint:'Auto-battle: SPD sets turn order · counters ×1.3 · crits ride on LUK'},
-ja:{jade:'玉',stageW:'関',winW:'勝',hero:'布陣一分、<em>獣闘</em>で決まる。',rules:['五行相剋 ×1.3','前列 守+20%','後列 攻+15%','3合1 昇星 ×1.8','命×10 = HP'],secStage:'戦場',secEnemy:'次の敵チーム',secSyn:'絆 · 五行',secForm:'九宮陣',rowHint:'前 守+20% · 後 攻+15%',secBench:'獣舎',benchHint:'獣をタップ → 空きをタップで配置 · 獣を長押しでレーダー',secShop:'勧誘',refresh:'↻ 入替 · 5玉',fight:'⚔ 闘う · FIGHT',front:'前',mid:'中',back:'後',deploy:'配置',deployed:'配置済',hp:'HP',atk:'攻',def:'守',spd:'速',benchEmpty:'獣舎は空 — 下で最初の獣を勧誘しよう（12玉から）',synFive:'五行流転',synFiveD:'3種の五行を配置 → 全隊 攻+15',synYao:'妖気共鳴',synYaoD:'妖族2体配置 → 妖族 速+20%',active:'✓ 発動中',fielded:'体配置',recruit:'勧誘',radar:'レーダー',stageNames:['裂境の入口','河原の試練','鬼門関','深淵の獣潮','高天原決戦'],clearW:'突破',battleStart:'獣闘開始！',victory:'勝利！ VICTORY',defeat:'敗北…',dmgW:'ダメージ',counterT:'五行相剋 ×1.3',critT:'会心 ×1.6',koT:'— 撃破！',koPop:'撃破',winLog:'🏆 勝利！◆ {r} 玉を獲得',loseLog:'💤 敗北 — 慰め ◆ {r} 玉。布陣を変えて再戦（前列に盾、後列に攻）',synFiveLog:'✦ 五行流転 発動 — 全隊 攻+15',synYaoLog:'✦ 妖気共鳴 発動 — 妖族 速+20%',backForm:'布陣に戻る',speed:'⏩ 加速',slow:'⏸ 通常',close:'閉じる',hpFull:'HP（命×10）',starMult:'昇星倍率',counters:'{a} は {b} に強い（ダメージ ×1.3）',grade:'級',merged:'{n} が ★{s} に昇星！数値 ×1.8',noJade:'玉が足りない — 勝てば +{r} 玉',recruited:'{n} を勧誘！獣舎でタップして配置',already:'その獣は配置済みです',pickFirst:'先に獣舎で獣を選んでください',refreshNo:'入替は5玉 — 足りません',stun:'気絶',els:{'水':'水','火':'火','木':'木','金':'金','土':'土'},tribes:{'妖':'妖','神獣':'神獣','凶獣':'凶獣','羽族':'羽族','麟族':'麟族'},rars:{'銅':'銅','銀':'銀','金':'金','玉':'玉'},coachPick:'① 獣舎の獣をタップ — 配置する獣を選ぶ',coachSlot:'② 戦場の空きをタップ — すぐに場に立つ',coachFight:'③「闘う」を押す — 戦闘は自動。相剋と会心に注目',coachRecruit:'④ 下の勧誘カードをタップして展開 → 勧誘',coachMerge:'⑤ 同名3体！獣舎のその獣をタップで合体・昇星',coachFree:'自由に作戦：勝利で玉 → 勧誘 → 合体 → 上の関へ',battleHint:'自動戦闘：速で順番決定 · 相剋 ×1.3 · 会心は運'},
-ko:{jade:'옥',stageW:'관문',winW:'승',hero:'진형 1분, <em>짐승 싸움</em>으로 결판.',rules:['오행 상극 ×1.3','앞줄 방어+20%','뒷줄 공격+15%','3합1 승성 ×1.8','생명×10 = 체력'],secStage:'전장',secEnemy:'다음 적 팀',secSyn:'인연 · 오행',secForm:'구궁진',rowHint:'앞 방어+20% · 뒤 공격+15%',secBench:'짐승 우리',benchHint:'짐승 탭 → 빈칸 탭 배치 · 칸 탭하면 회수 · 짐승 길게 누르면 레이더',secShop:'영입',refresh:'↻ 새로고침 · 5옥',fight:'⚔ 싸우기 · FIGHT',front:'앞',mid:'중',back:'뒤',deploy:'배치',deployed:'배치됨',hp:'체력',atk:'공격',def:'방어',spd:'속도',benchEmpty:'우리가 비었다 — 아래에서 첫 짐승을 영입하세요 (12옥부터)',synFive:'오행 순환',synFiveD:'오행 3종 배치 → 팀 전체 공격 +15',synYao:'요기 공명',synYaoD:'요족 2마리 배치 → 요족 속도 +20%',active:'✓ 발동 중',fielded:'마리 배치',recruit:'영입',radar:'레이더',stageNames:['균열 입구','강가 시련','귀문관','심연의 짐승떼','다카마가하라 결전'],clearW:'돌파',battleStart:'싸움 시작!',victory:'승리! VICTORY',defeat:'패배…',dmgW:'피해',counterT:'오행 상극 ×1.3',critT:'치명타 ×1.6',koT:'— 격파!',koPop:'격파',winLog:'🏆 승리! ◆ {r} 옥 획득',loseLog:'💤 패배 — 위로상 ◆ {r} 옥. 진형을 바꿔 재도전 (앞줄 방벽, 뒷줄 공격)',synFiveLog:'✦ 오행 순환 발동 — 팀 전체 공격 +15',synYaoLog:'✦ 요기 공명 발동 — 요족 속도 +20%',backForm:'진형으로 돌아가기',speed:'⏩ 가속',slow:'⏸ 보통',close:'닫기',hpFull:'체력 (생명×10)',starMult:'승성 배율',counters:'{a}은(는) {b}에 강함 (피해 ×1.3)',grade:'급',merged:'{n} ★{s} 승성! 수치 ×1.8',noJade:'옥이 부족합니다 — 승리하면 +{r} 옥',recruited:'{n} 영입! 우리에서 탭해 배치하세요',already:'이미 배치된 짐승입니다',pickFirst:'먼저 우리에서 짐승을 고르세요',refreshNo:'새로고침은 5옥 — 부족합니다',stun:'기절',els:{'水':'물','火':'불','木':'나무','金':'금속','土':'흙'},tribes:{'妖':'요족','神獣':'신수','凶獣':'흉수','羽族':'우족','麟族':'린족'},rars:{'銅':'동','銀':'은','金':'금','玉':'옥'},coachPick:'① 우리의 짐승을 탭 — 배치할 짐승 고르기',coachSlot:'② 전장의 빈칸을 탭 — 바로 무대에 선다',coachFight:'③「싸우기」를 누르면 자동 전투 — 상극과 치명타를 보세요',coachRecruit:'④ 아래 영입 카드를 탭해 펼치고 영입',coachMerge:'⑤ 같은 이름 3마리! 우리의 그 짐승을 탭하면 합체 승성',coachFree:'자유 작전: 승리로 옥 획득 → 영입 → 합체 → 더 높은 관문으로',battleHint:'자동 전투: 속도가 순서 결정 · 상극 ×1.3 · 치명타는 운'}
+zh:{diffBase:'凡境：原本數值',diffW:'難度',lockOn:'畫面已鎖定 — 點一下解鎖',lockOff:'畫面未鎖定 — 點一下鎖定',diffNames:{norm:'凡境',fierce:'凶境',hell:'地獄'},jade:'玉',stageW:'關',winW:'勝',hero:'排陣一分鐘，<em>獸鬥</em>見真章。',rules:['五行相剋 ×1.3','前排 守+20%','後排 攻+15%','3合1 升星 ×1.8','命×10 = 氣血'],secStage:'戰場',secEnemy:'下一關對手',secSyn:'羈絆 · 五行',secForm:'九宮陣',rowHint:'前 守+20% · 後 攻+15%',secBench:'獸欄',benchHint:'點獸 → 點空格上陣 · 點格撤下 · 長按獸睇雷達',secShop:'招募',refresh:'↻ 換一批 · 5玉',fight:'⚔ 開鬥 · FIGHT',front:'前',mid:'中',back:'後',deploy:'上陣',deployed:'已上陣',hp:'命',atk:'攻',def:'守',spd:'速',benchEmpty:'獸欄空空 — 去下面招募你第一隻獸（12 玉起）',synFive:'五行流轉',synFiveD:'上陣 3 種五行 → 全隊攻 +15',synYao:'妖氣共鳴',synYaoD:'妖族 2 隻同場 → 妖族速 +20%',active:'✓ 生效中',fielded:'隻上陣',recruit:'招募',radar:'雷達',stageNames:['裂境入口','河原試煉','鬼門關','深淵獸潮','高天原決戰'],clearW:'過關',battleStart:'獸鬥開始！',victory:'勝！ VICTORY',defeat:'敗北…',dmgW:'傷',counterT:'五行相剋 ×1.3',critT:'暴擊 ×1.6',koT:'— 撃破！',koPop:'撃破',winLog:'🏆 勝利！獲得 ◆ {r} 玉',loseLog:'💤 敗北 — 安慰獎 ◆ {r} 玉，換陣再試（前排擋、後排攻）',synFiveLog:'✦ 五行流轉生效 — 全隊攻 +15',synYaoLog:'✦ 妖氣共鳴生效 — 妖族速 +20%',backForm:'返去排陣',speed:'⏩ 加速',slow:'⏸ 慢速',close:'收起',hpFull:'氣血（命×10）',starMult:'升星倍率',counters:'{a} 剋 {b}（傷害 ×1.3）',grade:'級',merged:'{n} 升到 ★{s}！數值 ×1.8',noJade:'玉唔夠 — 贏一場就有 +{r} 玉',recruited:'招募咗 {n}！去獸欄點佢上陣',already:'呢隻已經上咗陣',pickFirst:'先點獸欄揀一隻獸',refreshNo:'換一批要 5 玉，玉唔夠',stun:'氣絕',els:{'水':'水','火':'火','木':'木','金':'金','土':'土'},tribes:{'妖':'妖','神獸':'神獸','凶獸':'凶獸','羽族':'羽族','麟族':'麟族'},rars:{'銅':'銅','銀':'銀','金':'金','玉':'玉'},coachPick:'① 點獸欄一隻獸 — 揀佢上陣',coachSlot:'② 而家點戰場一個空格 — 佢即刻企上台',coachFight:'③ 撳「開鬥」— 全自動開打，留意相剋同暴擊',coachRecruit:'④ 撳下面招募卡展開 → 招募新獸',coachMerge:'⑤ 3 隻同名同星！點獸欄嗰隻即刻合體升星',coachFree:'自由作戰：贏關賺玉 → 招募 → 合體 → 推更高關',battleHint:'自動戰鬥：速定出手次序 · 五行相剋 ×1.3 · 暴擊睇運'},
+en:{diffBase:'Base numbers',diffW:'Difficulty',lockOn:'Screen locked — tap to unlock',lockOff:'Screen unlocked — tap to lock',diffNames:{norm:'Mortal',fierce:'Fierce',hell:'Inferno'},jade:'Jade',stageW:'Stage',winW:'Wins',hero:'One minute to form. <em>Beasts</em> decide.',rules:['Counter ×1.3','Front DEF+20%','Back ATK+15%','Merge 3→1 Star ×1.8','VIT×10 = HP'],secStage:'Battlefield',secEnemy:'Next Enemy Team',secSyn:'Bonds · Elements',secForm:'Formation 3×3',rowHint:'Front DEF+20% · Back ATK+15%',secBench:'Bench',benchHint:'Tap beast → tap slot · tap slot to recall · long-press beast for radar',secShop:'Recruit',refresh:'↻ Reroll · 5',fight:'⚔ FIGHT',front:'F',mid:'M',back:'B',deploy:'Deploy',deployed:'Fielded',hp:'HP',atk:'ATK',def:'DEF',spd:'SPD',benchEmpty:'Bench is empty — recruit your first beast below (from 12 jade)',synFive:'Elemental Flow',synFiveD:'Field 3 elements → team ATK +15',synYao:'Yokai Resonance',synYaoD:'2 Yokai fielded → Yokai SPD +20%',active:'✓ ACTIVE',fielded:'fielded',recruit:'Recruit',radar:'Radar',stageNames:['Rift Gate','Riverbank Trial','Oni Gate','Abyss Horde','Takamagahara Final'],clearW:'CLEAR',battleStart:'BATTLE START!',victory:'VICTORY!',defeat:'DEFEAT…',dmgW:'dmg',counterT:'Counter ×1.3',critT:'CRIT ×1.6',koT:'— KO!',koPop:'KO',winLog:'🏆 Victory! Earned ◆ {r} jade',loseLog:'💤 Defeat — consolation ◆ {r} jade. Re-form: tanks front, attackers back.',synFiveLog:'✦ Elemental Flow active — team ATK +15',synYaoLog:'✦ Yokai Resonance active — Yokai SPD +20%',backForm:'Back to Formation',speed:'⏩ Speed Up',slow:'⏸ Normal',close:'Close',hpFull:'HP (VIT×10)',starMult:'Star Multiplier',counters:'{a} counters {b} (dmg ×1.3)',grade:'',merged:'{n} rose to ★{s}! Stats ×1.8',noJade:'Not enough jade — win a battle for +{r}',recruited:'Recruited {n}! Tap it in the bench to field it',already:'That beast is already fielded',pickFirst:'Pick a beast from the bench first',refreshNo:'Reroll costs 5 jade — not enough',stun:'STUN',els:{'水':'Water','火':'Fire','木':'Wood','金':'Metal','土':'Earth'},tribes:{'妖':'Yokai','神獸':'Divine','凶獸':'Fierce','羽族':'Winged','麟族':'Kirin-kind'},rars:{'銅':'Bronze','銀':'Silver','金':'Gold','玉':'Jade'},coachPick:'1. Tap a beast in the bench to pick it',coachSlot:'2. Now tap an empty stage slot — it steps onto the field',coachFight:'3. Hit FIGHT — battles are automatic; watch counters & crits',coachRecruit:'4. Tap a recruit card below to expand & recruit',coachMerge:'5. Three of a kind! Tap that beast in the bench to merge & star up',coachFree:'Free play: win stages → earn jade → recruit → merge → push higher',battleHint:'Auto-battle: SPD sets turn order · counters ×1.3 · crits ride on LUK'},
+ja:{diffBase:'凡境：基本値',diffW:'難易度',lockOn:'画面ロック中 — タップで解除',lockOff:'画面ロック解除中 — タップでロック',diffNames:{norm:'凡境',fierce:'凶境',hell:'地獄'},jade:'玉',stageW:'関',winW:'勝',hero:'布陣一分、<em>獣闘</em>で決まる。',rules:['五行相剋 ×1.3','前列 守+20%','後列 攻+15%','3合1 昇星 ×1.8','命×10 = HP'],secStage:'戦場',secEnemy:'次の敵チーム',secSyn:'絆 · 五行',secForm:'九宮陣',rowHint:'前 守+20% · 後 攻+15%',secBench:'獣舎',benchHint:'獣をタップ → 空きをタップで配置 · 獣を長押しでレーダー',secShop:'勧誘',refresh:'↻ 入替 · 5玉',fight:'⚔ 闘う · FIGHT',front:'前',mid:'中',back:'後',deploy:'配置',deployed:'配置済',hp:'HP',atk:'攻',def:'守',spd:'速',benchEmpty:'獣舎は空 — 下で最初の獣を勧誘しよう（12玉から）',synFive:'五行流転',synFiveD:'3種の五行を配置 → 全隊 攻+15',synYao:'妖気共鳴',synYaoD:'妖族2体配置 → 妖族 速+20%',active:'✓ 発動中',fielded:'体配置',recruit:'勧誘',radar:'レーダー',stageNames:['裂境の入口','河原の試練','鬼門関','深淵の獣潮','高天原決戦'],clearW:'突破',battleStart:'獣闘開始！',victory:'勝利！ VICTORY',defeat:'敗北…',dmgW:'ダメージ',counterT:'五行相剋 ×1.3',critT:'会心 ×1.6',koT:'— 撃破！',koPop:'撃破',winLog:'🏆 勝利！◆ {r} 玉を獲得',loseLog:'💤 敗北 — 慰め ◆ {r} 玉。布陣を変えて再戦（前列に盾、後列に攻）',synFiveLog:'✦ 五行流転 発動 — 全隊 攻+15',synYaoLog:'✦ 妖気共鳴 発動 — 妖族 速+20%',backForm:'布陣に戻る',speed:'⏩ 加速',slow:'⏸ 通常',close:'閉じる',hpFull:'HP（命×10）',starMult:'昇星倍率',counters:'{a} は {b} に強い（ダメージ ×1.3）',grade:'級',merged:'{n} が ★{s} に昇星！数値 ×1.8',noJade:'玉が足りない — 勝てば +{r} 玉',recruited:'{n} を勧誘！獣舎でタップして配置',already:'その獣は配置済みです',pickFirst:'先に獣舎で獣を選んでください',refreshNo:'入替は5玉 — 足りません',stun:'気絶',els:{'水':'水','火':'火','木':'木','金':'金','土':'土'},tribes:{'妖':'妖','神獣':'神獣','凶獣':'凶獣','羽族':'羽族','麟族':'麟族'},rars:{'銅':'銅','銀':'銀','金':'金','玉':'玉'},coachPick:'① 獣舎の獣をタップ — 配置する獣を選ぶ',coachSlot:'② 戦場の空きをタップ — すぐに場に立つ',coachFight:'③「闘う」を押す — 戦闘は自動。相剋と会心に注目',coachRecruit:'④ 下の勧誘カードをタップして展開 → 勧誘',coachMerge:'⑤ 同名3体！獣舎のその獣をタップで合体・昇星',coachFree:'自由に作戦：勝利で玉 → 勧誘 → 合体 → 上の関へ',battleHint:'自動戦闘：速で順番決定 · 相剋 ×1.3 · 会心は運'},
+ko:{diffBase:'기본 수치',diffW:'난이도',lockOn:'화면 잠김 — 탭하여 해제',lockOff:'화면 잠금 해제 — 탭하여 잠금',diffNames:{norm:'범경',fierce:'흉경',hell:'지옥'},jade:'옥',stageW:'관문',winW:'승',hero:'진형 1분, <em>짐승 싸움</em>으로 결판.',rules:['오행 상극 ×1.3','앞줄 방어+20%','뒷줄 공격+15%','3합1 승성 ×1.8','생명×10 = 체력'],secStage:'전장',secEnemy:'다음 적 팀',secSyn:'인연 · 오행',secForm:'구궁진',rowHint:'앞 방어+20% · 뒤 공격+15%',secBench:'짐승 우리',benchHint:'짐승 탭 → 빈칸 탭 배치 · 칸 탭하면 회수 · 짐승 길게 누르면 레이더',secShop:'영입',refresh:'↻ 새로고침 · 5옥',fight:'⚔ 싸우기 · FIGHT',front:'앞',mid:'중',back:'뒤',deploy:'배치',deployed:'배치됨',hp:'체력',atk:'공격',def:'방어',spd:'속도',benchEmpty:'우리가 비었다 — 아래에서 첫 짐승을 영입하세요 (12옥부터)',synFive:'오행 순환',synFiveD:'오행 3종 배치 → 팀 전체 공격 +15',synYao:'요기 공명',synYaoD:'요족 2마리 배치 → 요족 속도 +20%',active:'✓ 발동 중',fielded:'마리 배치',recruit:'영입',radar:'레이더',stageNames:['균열 입구','강가 시련','귀문관','심연의 짐승떼','다카마가하라 결전'],clearW:'돌파',battleStart:'싸움 시작!',victory:'승리! VICTORY',defeat:'패배…',dmgW:'피해',counterT:'오행 상극 ×1.3',critT:'치명타 ×1.6',koT:'— 격파!',koPop:'격파',winLog:'🏆 승리! ◆ {r} 옥 획득',loseLog:'💤 패배 — 위로상 ◆ {r} 옥. 진형을 바꿔 재도전 (앞줄 방벽, 뒷줄 공격)',synFiveLog:'✦ 오행 순환 발동 — 팀 전체 공격 +15',synYaoLog:'✦ 요기 공명 발동 — 요족 속도 +20%',backForm:'진형으로 돌아가기',speed:'⏩ 가속',slow:'⏸ 보통',close:'닫기',hpFull:'체력 (생명×10)',starMult:'승성 배율',counters:'{a}은(는) {b}에 강함 (피해 ×1.3)',grade:'급',merged:'{n} ★{s} 승성! 수치 ×1.8',noJade:'옥이 부족합니다 — 승리하면 +{r} 옥',recruited:'{n} 영입! 우리에서 탭해 배치하세요',already:'이미 배치된 짐승입니다',pickFirst:'먼저 우리에서 짐승을 고르세요',refreshNo:'새로고침은 5옥 — 부족합니다',stun:'기절',els:{'水':'물','火':'불','木':'나무','金':'금속','土':'흙'},tribes:{'妖':'요족','神獣':'신수','凶獣':'흉수','羽族':'우족','麟族':'린족'},rars:{'銅':'동','銀':'은','金':'금','玉':'옥'},coachPick:'① 우리의 짐승을 탭 — 배치할 짐승 고르기',coachSlot:'② 전장의 빈칸을 탭 — 바로 무대에 선다',coachFight:'③「싸우기」를 누르면 자동 전투 — 상극과 치명타를 보세요',coachRecruit:'④ 아래 영입 카드를 탭해 펼치고 영입',coachMerge:'⑤ 같은 이름 3마리! 우리의 그 짐승을 탭하면 합체 승성',coachFree:'자유 작전: 승리로 옥 획득 → 영입 → 합체 → 더 높은 관문으로',battleHint:'자동 전투: 속도가 순서 결정 · 상극 ×1.3 · 치명타는 운'}
 };
 var lang='zh';
 try{var savedLang=localStorage.getItem('sd_lang');if(savedLang&&L[savedLang])lang=savedLang;}catch(e){}
@@ -338,7 +365,9 @@ function rarN(r){return T('rars')[r]||r;}
 function fmt(s,obj){return s.replace(/\{(\w)\}/g,function(m,k){return obj[k];});}
 
 /* ================= GAME ================= */
-var state={jade:60,stage:1,wins:0,owned:[],formation:[null,null,null,null,null,null,null,null,null],shop:[],selected:null,uid:1,speed:1,battling:false,fought:false,recruited:false};
+var state={jade:60,stage:1,wins:0,owned:[],formation:[null,null,null,null,null,null,null,null,null],shop:[],selected:null,uid:1,speed:1,battling:false,fought:false,recruited:false,diff:'norm'};
+var DIFF_KEY='beastbrawl-diff-v1';
+try{var savedDiff=localStorage.getItem(DIFF_KEY);if(savedDiff&&DIFFS[savedDiff])state.diff=savedDiff;}catch(e){}
 function def(id){for(var i=0;i<BEASTS.length;i++)if(BEASTS[i].id===id)return BEASTS[i];}
 /* ================= SAVE (shoudou-save-v1) ================= */
 var SAVE_KEY='shoudou-save-v1';
@@ -359,6 +388,10 @@ function loadGame(){
   return true;
  }catch(e){return false;}
 }
+function curDiff(){return DIFFS[state.diff]||DIFFS.norm;}
+function foeStats(b,star){var d=curDiff();var s=scaled(b,star);var esc=state.stage>5?1+(state.stage-5)*d.esc:1;
+ return s.map(function(v,i){var m=esc*(i===0?d.atk:i===3?d.hp:i===2?d.spd:1);return Math.round(v*m);});}
+function winReward(){return Math.round((30+Math.min(state.stage,5)*10)*curDiff().reward);}
 function scaled(b,star){var m=star===2?1.8:star===3?3:1;return b.stats.map(function(v){return Math.round(v*m)});}
 function hpOf(stats){return stats[3]*10;}
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none'},2200);}
@@ -388,6 +421,7 @@ function applyLang(){
  document.getElementById('closeBattle').textContent=T('backForm');
  document.getElementById('battleHint').textContent=T('battleHint');
  document.querySelectorAll('#langs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lang')===lang);});
+ if(document.getElementById('lockBtn').innerHTML)setLock(scrollLocked);
 }
 function render(){
  document.getElementById('jadeVal').textContent=state.jade;
@@ -395,9 +429,8 @@ function render(){
  document.getElementById('winVal').textContent=state.wins;
  var si=Math.min(state.stage,5)-1;
  document.getElementById('stageName').textContent='— '+T('stageNames')[si]+(state.stage>5?' +'+(state.stage-5):'');
- var esc=state.stage>5?1+(state.stage-5)*0.2:1;
  document.getElementById('stageSideName').textContent=T('stageNames')[si];
- document.getElementById('enemyStage').innerHTML=STAGEFOES[si].map(function(f){var b=def(f[0]);var s=scaled(b,f[1]);if(esc>1)s=s.map(function(v){return Math.round(v*esc)});return '<div class="foeUnit"><div class="face idle" style="background:'+ELBG[b.el]+';animation-delay:'+(Math.random()*.6)+'s">'+b.kanji+'</div><div style="min-width:0"><div class="nm">'+bname(b)+' <span style="color:var(--gold)">'+'★'.repeat(f[1])+'</span></div><div class="pills"><span class="el el-'+b.el+'">'+elN(b.el)+'</span><span class="pill" style="font-size:10.5px;padding:2px 6px">'+T('hp')+' '+hpOf(s)+'</span><span class="pill" style="font-size:10.5px;padding:2px 6px">'+T('atk')+' '+s[0]+'</span></div></div></div>';}).join('');
+ document.getElementById('enemyStage').innerHTML=STAGEFOES[si].map(function(f){var b=def(f[0]);var s=foeStats(b,f[1]);return '<div class="foeUnit"><div class="face idle" style="background:'+ELBG[b.el]+';animation-delay:'+(Math.random()*.6)+'s">'+b.kanji+'</div><div style="min-width:0"><div class="nm">'+bname(b)+' <span style="color:var(--gold)">'+'★'.repeat(f[1])+'</span></div><div class="pills"><span class="el el-'+b.el+'">'+elN(b.el)+'</span><span class="pill" style="font-size:10.5px;padding:2px 6px">'+T('hp')+' '+hpOf(s)+'</span><span class="pill" style="font-size:10.5px;padding:2px 6px">'+T('atk')+' '+s[0]+'</span></div></div></div>';}).join('');
  var syn=activeSynergy();
  document.getElementById('synBar').innerHTML=
   '<div class="syn '+(syn.five?'on':'')+'"><b>'+T('synFive')+'</b> · '+T('synFiveD')+' '+(syn.five?T('active'):'('+syn.count+' '+T('fielded')+')')+'</div>'+
@@ -442,9 +475,18 @@ function render(){
   shop.appendChild(tile);
  });
  document.getElementById('fightBtn').disabled=!state.formation.filter(Boolean).length||state.battling;
+ renderDiff();
  applyCoach();
 }
 
+function renderDiff(){
+ var row=document.getElementById('diffRow');if(!row)return;
+ /* one control (screen-first budget): shows the current tier + its enemy numbers; a tap cycles 凡境 → 凶境 → 地獄 */
+ var k=state.diff,d=DIFFS[k],nxt=DIFF_ORDER[(DIFF_ORDER.indexOf(k)+1)%DIFF_ORDER.length];
+ var nums=k==='norm'?T('diffBase'):(T('atk')+'×'+d.atk+' · '+T('hp')+'×'+d.hp+' · '+T('spd')+'×'+d.spd);
+ row.innerHTML='<button type="button" id="diffBtn" data-diff="'+k+'" class="on" aria-label="'+T('diffW')+': '+T('diffNames')[k]+' — '+nums+' ▸ '+T('diffNames')[nxt]+'"><span class="dLab">'+T('diffW')+'</span> '+T('diffNames')[k]+' <span class="dDots">'+DIFF_ORDER.map(function(x){return x===k?'●':'○';}).join('')+'</span><small>'+nums+'</small></button>';
+ document.getElementById('diffBtn').onclick=function(){if(state.battling)return;state.diff=nxt;try{localStorage.setItem(DIFF_KEY,state.diff);}catch(e){}beep(state.diff==='hell'?160:600,.08);render();};
+}
 function coachStep(){
  var fielded=state.formation.filter(Boolean).length;
  var mergeAvail=state.owned.some(function(o){return o.star<3&&state.owned.filter(function(x){return x.id===o.id&&x.star===o.star;}).length>=3;});
@@ -492,7 +534,7 @@ function confirmMerge(o){
  render();return true;
 }
 function rollShop(){state.shop=[];for(var i=0;i<4;i++)state.shop.push(BEASTS[Math.floor(Math.random()*BEASTS.length)].id);}
-function buy(idx){var id=state.shop[idx];var b=def(id);if(state.jade<b.cost){toast(fmt(T('noJade'),{r:30+Math.min(state.stage,5)*10}));beep(180,.12);return;} state.jade-=b.cost;state.owned.push({uid:state.uid++,id:id,star:1});state.shop.splice(idx,1);state.recruited=true;try{localStorage.setItem('sd_taught','1');}catch(e){} toast(fmt(T('recruited'),{n:bname(b)}));beep(740,.09);saveGame();render();}
+function buy(idx){var id=state.shop[idx];var b=def(id);if(state.jade<b.cost){toast(fmt(T('noJade'),{r:winReward()}));beep(180,.12);return;} state.jade-=b.cost;state.owned.push({uid:state.uid++,id:id,star:1});state.shop.splice(idx,1);state.recruited=true;try{localStorage.setItem('sd_taught','1');}catch(e){} toast(fmt(T('recruited'),{n:bname(b)}));beep(740,.09);saveGame();render();}
 function showDetail(id,star){var b=def(id);var s=scaled(b,star);
  document.getElementById('sheetBox').innerHTML='<div style="display:flex;gap:14px;align-items:flex-start"><div>'+radarSVG(s,180)+'</div><div style="flex:1"><h3>'+bname(b)+' <span style="color:var(--gold);font-size:18px">'+'★'.repeat(star)+'</span></h3><div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0"><span class="el el-'+b.el+'">'+elN(b.el)+'</span><span class="pill" style="font-size:12px">'+trN(b.tribe)+'</span><span class="pill" style="font-size:12px">'+rarN(b.rar)+T('grade')+'</span><span class="pill jade" style="font-size:12px">◆ '+b.cost+'</span></div><p class="one">'+bone(b)+'</p><p style="font-size:13px;color:var(--muted)">'+fmt(T('counters'),{a:elN(b.el),b:elN(COUNTER[b.el])})+'</p></div></div><div class="statGrid">'+AXES.map(function(a,i){return '<div><span>'+a+'</span><b class="mono">'+s[i]+'</b></div>';}).join('')+'<div><span>'+T('hpFull')+'</span><b class="mono">'+hpOf(s)+'</b></div><div><span>'+T('starMult')+'</span><b class="mono">'+(star===1?'×1':star===2?'×1.8':'×3')+'</b></div></div><button class="closeBtn" id="sheetClose">'+T('close')+'</button>';
  document.getElementById('sheet').classList.add('open');
@@ -505,8 +547,8 @@ document.querySelectorAll('#langs button').forEach(function(b){b.onclick=functio
 /* ================= BATTLE (instant sim + CSS replay) ================= */
 function buildTeam(isEnemy){
  var list=[];
- if(isEnemy){var si=Math.min(state.stage,5)-1;var esc=state.stage>5?1+(state.stage-5)*0.2:1;
-  STAGEFOES[si].forEach(function(f,i){var b=def(f[0]);var s=scaled(b,f[1]);if(esc>1)s=s.map(function(v){return Math.round(v*esc)});list.push(mkFighter(b,s,f[1],i,isEnemy));});
+ if(isEnemy){var si=Math.min(state.stage,5)-1;
+  STAGEFOES[si].forEach(function(f,i){var b=def(f[0]);var s=foeStats(b,f[1]);list.push(mkFighter(b,s,f[1],i,isEnemy));});
  } else {
   var syn=activeSynergy();
   state.formation.forEach(function(uid,i){if(!uid)return;var o=state.owned.find(function(x){return x.uid===uid});var b=def(o.id);var s=scaled(b,o.star).slice();
@@ -547,7 +589,7 @@ function simulate(my,foe){
  else if(!win){var mh=my.reduce(function(a,f){return a+Math.max(0,f.hp);},0),fh=foe.reduce(function(a,f){return a+Math.max(0,f.hp);},0);win=mh>fh;}
  return {events:events,logs:logs,duration:t+650,win:win};
 }
-var lastBattle=null;
+var lastBattle=null,logEndTimer=null;
 function renderFighters(my,foe){
  function html(f){return '<div class="fighter '+(f.enemy?'enemy':'')+'" id="f-'+fighterKey(f)+'"><span class="statusTag">'+T('stun')+'</span><div style="display:flex;gap:7px;align-items:center"><span class="face idle" style="background:'+ELBG[f.el]+'">'+f.kanji+'</span><span style="min-width:0"><b>'+f.name+'</b> <span style="color:var(--gold);font-size:11px">'+'★'.repeat(f.star)+'</span><br><span class="el el-'+f.el+'" style="font-size:10px;padding:1px 6px">'+elN(f.el)+'</span> <span class="mono" style="font-size:12px">'+f.max+'/'+f.max+'</span></span></div><div class="bar"><i style="width:100%"></i></div><div class="fxLayer"></div></div>';}
  document.getElementById('myTeam').innerHTML=my.map(html).join('');
@@ -601,18 +643,20 @@ function replayFX(scale){
  var cb=document.getElementById('closeBattle');
  cb.style.display='block';cb.style.animation='none';void cb.offsetWidth;
  cb.style.animation='logIn .35s ease '+(dur+60)+'ms both';
- setTimeout(function(){log.scrollTop=log.scrollHeight;},dur+80);
+ clearTimeout(logEndTimer);logEndTimer=setTimeout(function(){log.scrollTop=log.scrollHeight;},dur+80); /* tracked: a stale timer from an earlier round must never scroll this round's log */
+ if(roundLive)lockRoundEndIn(dur+120);
 }
 function startBattle(){
  var my=buildTeam(false),foe=buildTeam(true);if(!my.length)return;
  var sim=simulate(my,foe);state.fought=true;
  lastBattle={my:my,foe:foe,sim:sim};
- var reward=sim.win?30+Math.min(state.stage,5)*10:8;
+ var reward=sim.win?winReward():8;
  state.jade+=reward;
  if(sim.win){state.wins++;state.stage++;}
  saveGame();
  state.battling=false;
  document.getElementById('battleOverlay').classList.add('open');
+ lockEvent('roundStart');
  var title=document.getElementById('battleTitle');title.textContent=T('battleStart');title.style.color='var(--gold)';
  document.getElementById('battleResult').textContent='';
  var _taught=false;try{_taught=localStorage.getItem('sd_taught')==='1';}catch(e){} document.getElementById('battleHint').style.display=_taught?'none':'block';
@@ -631,7 +675,29 @@ function startBattle(){
 }
 document.getElementById('fightBtn').onclick=startBattle;
 document.getElementById('speedBtn').onclick=function(){state.speed=state.speed===1?2:1;this.textContent=state.speed===2?T('slow'):T('speed');if(lastBattle&&document.getElementById('battleOverlay').classList.contains('open'))replayFX(state.speed===2?0.45:1);};
-document.getElementById('closeBattle').onclick=function(){document.getElementById('battleOverlay').classList.remove('open');render();};
+document.getElementById('closeBattle').onclick=function(){document.getElementById('battleOverlay').classList.remove('open');if(roundLive||scrollLocked)lockEvent('roundEnd');render();};
+
+/* ================= 鎖定 LOCK =================
+   roundStart → locked (auto-pin) · roundEnd → unlocked (results/log can scroll) · toggle → flip (manual override).
+   While locked nothing on the page scrolls or shifts under the player's finger. */
+var LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+var UNLOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.9-.9"/></svg>';
+var scrollLocked=false,lockEndTimer=null,roundLive=false;
+function nextScrollLock(locked,ev){return ev==='roundStart'?true:ev==='roundEnd'?false:!locked;}
+function setLock(v){
+ scrollLocked=!!v;var b=document.getElementById('lockBtn');
+ document.documentElement.classList.toggle('scrollLocked',scrollLocked);
+ b.classList.toggle('on',scrollLocked);b.setAttribute('aria-pressed',String(scrollLocked));b.setAttribute('data-state',scrollLocked?'locked':'unlocked');
+ b.innerHTML=scrollLocked?LOCK_SVG:UNLOCK_SVG;var lab=T(scrollLocked?'lockOn':'lockOff');b.setAttribute('aria-label',lab);b.title=lab;
+}
+function lockEvent(ev){if(ev==='roundStart')roundLive=true;if(ev==='roundEnd'){roundLive=false;clearTimeout(lockEndTimer);lockEndTimer=null;}setLock(nextScrollLock(scrollLocked,ev));}
+function lockRoundEndIn(ms){clearTimeout(lockEndTimer);lockEndTimer=setTimeout(function(){lockEvent('roundEnd');},ms);}
+document.getElementById('lockBtn').onclick=function(){lockEvent('toggle');beep(scrollLocked?420:620,.05);};
+function blockWhenLocked(e){if(scrollLocked&&e.cancelable)e.preventDefault();}
+document.addEventListener('touchmove',blockWhenLocked,{passive:false});
+document.addEventListener('wheel',blockWhenLocked,{passive:false});
+document.addEventListener('keydown',function(e){if(scrollLocked&&/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key)&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))e.preventDefault();});
+setLock(false);
 
 /* starter / restore save */
 if(!loadGame()){
