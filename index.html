@@ -15,10 +15,10 @@
 :root{
   --bg:#14110d; --bg2:#1c1812; --panel:#221d15; --panel2:#2a2318; --line:#4a3d28; --bronze:#b08d57; --bronze2:#8a6d3b;
   --jade:#35c99e; --jade-dim:#1e7a5e; --gold:#e8c15a; --ink:#f2ead8; --muted:#b8ab8f; --danger:#e85d4a; --water:#4db8e8; --fire:#e86a4a; --wood:#6bc96f; --metal:#e8dcc0; --earth:#c9974f;
-  --radius:12px;
+  --radius:12px; --star:#e8c15a; --jadeInk:#35c99e; --glyph-ink:var(--panel);
 }
 @media (prefers-color-scheme: light){
-  :root{ --bg:#ece5d3; --bg2:#e2d9c2; --panel:#fffaf0; --panel2:#f3ead3; --line:#c9b992; --ink:#221c10; --muted:#6b5e42; }
+  :root{ --bg:#ece5d3; --bg2:#e2d9c2; --panel:#fffaf0; --panel2:#f3ead3; --line:#c9b992; --ink:#221c10; --muted:#6b5e42; --star:#8a5f0a; --jadeInk:#0d6b4f; }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;height:100%}
@@ -26,54 +26,46 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Serif TC",serif;-we
 button{font-family:inherit;cursor:pointer}
 .mono{font-family:"Space Mono",monospace}
 .topbar{flex:none;background:var(--bg2);border-bottom:3px solid var(--bronze2);padding:6px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.logo{font-weight:900;font-size:19px;letter-spacing:.05em;white-space:nowrap} .logo span{color:var(--jade)}
 .pill{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border:1.5px solid var(--line);border-radius:999px;padding:3px 9px;font-family:"Space Mono",monospace;font-weight:700;font-size:13px;line-height:1.4;white-space:nowrap}
 .pill.jade{border-color:var(--jade-dim);color:var(--jade)} .pill.gold{border-color:#8a6d3b;color:var(--gold)}
 .spacer{flex:1}
 .langs{display:flex;gap:4px}
 .langs button{min-height:36px;min-width:40px;background:var(--panel);color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:4px 9px;font-weight:700;font-size:13px}
 .langs button.on{background:var(--jade);color:#06231a;border-color:var(--jade)}
-.stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:7px 10px;max-width:760px;width:100%;margin:0 auto}
-.heroRow{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.heroRow h1{margin:0;font-size:19px;font-weight:900;white-space:nowrap} .heroRow h1 em{color:var(--jade);font-style:normal}
-.ruleStrip{display:flex;gap:5px;flex-wrap:wrap}
-.ruleStrip span{font-size:10.5px;border:1px dashed var(--bronze2);border-radius:999px;padding:3px 7px;color:var(--muted);font-family:"Space Mono",monospace;white-space:nowrap}
-.secLabel{flex:none;font-size:11.5px;letter-spacing:.12em;font-weight:800;color:var(--muted);display:flex;gap:7px;align-items:center}
-.secLabel b{color:var(--gold);font-family:"DotGothic16",monospace;font-weight:400;font-size:11px}
-/* Enemy strip */
-.enemyRow{flex:none;display:flex;gap:6px}
-.enemyCard{flex:1;background:var(--panel);border:2px solid #5a2e26;border-radius:var(--radius);padding:5px 6px;display:flex;gap:7px;align-items:center;min-width:0}
-.enemyCard .face{font-size:19px;font-weight:900;width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:8px;border:2px solid var(--line)}
-.enemyCard .nm{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.enemyCard .pills{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;padding:7px 10px;max-width:760px;width:100%;margin:0 auto}
 /* Synergy */
-.synBar{flex:none;display:flex;gap:6px}
-.syn{border-radius:9px;padding:5px 8px;font-size:11.5px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);flex:1;line-height:1.45}
-.syn.on{border-color:var(--jade);color:var(--ink)} .syn.on b{color:var(--jade)}
+.synBar{flex:none;display:flex;gap:5px;align-items:stretch;width:100%;min-height:44px;padding:0;background:none;border:none;color:var(--ink);font:inherit}
+.syn{display:flex;align-items:center;justify-content:center;gap:3px;border-radius:11px;padding:4px;font-size:11.5px;min-width:0;border:1.5px dashed var(--line);background:var(--panel);color:var(--muted);flex:1 1 auto;white-space:nowrap}
+.syn .lit,.syn .dim{padding:2px} .syn .lit{color:var(--c);background:#14110d;border-radius:50%;--glyph-ink:#14110d} .syn .dim{opacity:.32}
+.syn.on{border:2px solid var(--jade);color:var(--ink)}
+.synInfo{flex:none;width:36px;display:grid;place-items:center;border-radius:11px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted)}
 /* Formation */
 .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px}
 .slot{background:var(--panel);border:2px dashed var(--line);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px;text-align:center;position:relative;color:var(--ink);min-height:0;overflow:hidden}
 .slot.filled{border-style:solid;border-color:var(--bronze)}
-.slot .rowTag{position:absolute;top:3px;left:6px;font-size:9.5px;font-family:"Space Mono",monospace;color:var(--muted)}
-.slot .face{font-size:16px;font-weight:900;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;border:2px solid var(--line);line-height:1}
-.slot .nm{font-weight:800;font-size:11.5px;line-height:1.15} .slot .nm .stars{color:var(--gold);font-size:9.5px;letter-spacing:1px}
-.slot .hpbar{width:86%;height:4px;background:#00000055;border-radius:99px;overflow:hidden} .slot .hpbar i{display:block;height:100%;background:var(--jade)}
+.slot .face{width:30px;height:30px}
+.slot .rowTag{position:absolute;top:2px;right:0;display:flex;color:var(--muted)}
+.slot .rowBonus{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--muted)}
 .plusSign{font-size:22px;color:var(--muted);line-height:1}
+/* icon + number (icon law, conv-1771): a glyph from the shared Dawn Glyph Lib, then the number */
+.n{display:inline-flex;align-items:center;gap:3px;font-family:"Space Mono",monospace;font-weight:700;line-height:1.2;white-space:nowrap}
+.dg{flex:none;display:block}
+.face,.toast,.log,.batHead,.ctaBar .main{--glyph-ink:#0d1512} /* glyphs on a dark or jade ground; elsewhere the cut-outs show the panel */
+.dgf{font-family:"Noto Serif TC",serif;font-weight:900;line-height:1} /* only when the shared lib did not load */
+.face{position:relative;flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;border:2px solid var(--line)}
+.elBadge{position:absolute;top:-6px;left:-6px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:#14110d;border:1.5px solid currentColor}
+.stars{display:flex;justify-content:center;gap:1px;color:var(--star);height:9px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Bench */
-.bench{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px;min-height:52px}
-.chip{flex:none;background:var(--panel);border:2px solid var(--line);border-radius:11px;padding:5px 8px;display:flex;gap:7px;align-items:center;color:var(--ink);text-align:left;min-height:48px}
+.benchRow{flex:none;display:flex;align-items:center;gap:7px;color:var(--muted)}
+.bench{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 3px 2px;min-height:64px}
+.chip{flex:none;position:relative;background:var(--panel);border:2px solid var(--line);border-radius:11px;padding:7px 9px 4px;display:flex;flex-direction:column;gap:3px;align-items:center;color:var(--ink);min-width:52px}
 .chip.sel{border-color:var(--jade);outline:2px solid var(--jade-dim)}
-.chip .face{font-weight:900;font-size:17px;width:32px;height:32px;display:grid;place-items:center;border-radius:7px;border:1.5px solid var(--line)}
-.mergeBadge{background:var(--gold);color:#221c10;font-weight:900;border-radius:999px;padding:3px 8px;font-size:11px;animation:pulseB .9s infinite}
+.chip .onField{position:absolute;right:-1px;top:-1px;width:17px;height:17px;border-radius:0 9px 0 9px;display:grid;place-items:center;background:var(--jade);color:#06231a}
+.mergeBadge{position:absolute;bottom:-2px;right:-3px;background:var(--gold);color:#221c10;font-weight:900;border-radius:999px;padding:1px 6px;font-size:11px;animation:pulseB .9s infinite}
 @keyframes pulseB{50%{transform:scale(1.1)}}
-.empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:10px;text-align:center;color:var(--muted);font-size:12.5px;flex:1}
+.empty{border:1.5px dashed var(--line);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);flex:1}
 /* Shop */
-.cards{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.card{background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);padding:7px;color:var(--ink);min-width:0}
-.card .face{font-size:19px;font-weight:900;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;border:2px solid var(--line)}
-.card .nm{font-weight:900;font-size:14.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .one{font-size:11px;color:var(--muted);line-height:1.45;height:32px;overflow:hidden}
-.card .foot{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;align-items:center}
 .cost{background:var(--jade-dim);color:#fff;border:none;border-radius:999px;padding:6px 8px;font-family:"Space Mono",monospace;font-weight:700;font-size:12px;flex:1;min-height:36px}
 .radarBtn{background:var(--panel2);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 10px;min-height:36px;font-size:12px}
 .el{border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:700;border:1.5px solid;white-space:nowrap}
@@ -81,9 +73,9 @@ button{font-family:inherit;cursor:pointer}
 .rar{font-size:10.5px;font-family:"Space Mono",monospace;color:var(--gold)}
 /* CTA */
 .ctaBar{flex:none;display:flex;gap:7px;padding:2px 0 calc(2px + env(safe-area-inset-bottom))}
-.ctaBar .main{flex:1;background:var(--jade);color:#06231a;border:none;border-radius:12px;font-weight:900;font-size:17px;padding:11px;min-height:48px}
+.ctaBar .main{flex:1;display:grid;place-items:center;background:var(--jade);color:#06231a;border:none;border-radius:12px;min-height:50px}
 .ctaBar .main:disabled{opacity:.45}
-.ctaBar .sub{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;font-weight:700;padding:6px 12px;font-size:13px;min-height:48px}
+.ctaBar .sub{display:flex;align-items:center;gap:8px;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;min-height:50px}
 /* ===== Animations ===== */
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3.5px)}}
 .face.idle{animation:bob 1.3s ease-in-out infinite alternate}
@@ -96,8 +88,6 @@ button{font-family:inherit;cursor:pointer}
 .fighter .face{transition:filter .08s}
 .fighter.flash .face{filter:brightness(3.2) saturate(.15)}
 .fighter .face.painFace{background:#7a1f14!important;color:#ffd9d0}
-.painMark{position:absolute;top:-7px;left:-4px;font-size:17px;display:none;filter:drop-shadow(1px 1px 0 #000);z-index:3}
-.fighter.gotHit .painMark{display:block;animation:pulseB .3s 2}
 .pt{position:absolute;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:4;animation:burst .55s ease-out forwards}
 @keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(160deg) scale(.25);opacity:0}}
 @keyframes fallDown{0%{transform:rotate(0) translateY(0);opacity:1}100%{transform:rotate(76deg) translateY(9px);opacity:.45}}
@@ -105,29 +95,28 @@ button{font-family:inherit;cursor:pointer}
 .fighter.dead{opacity:.55;filter:grayscale(.8)}
 @keyframes victBounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-13px) scale(1.05)}65%{transform:translateY(0)}80%{transform:translateY(-6px)}}
 .fighter.victory .face{animation:victBounce .55s ease-out 3}
-@keyframes lowPulse{50%{opacity:.45}}
-.bar i.low{background:var(--danger)!important;animation:lowPulse .6s infinite}
 /* Battle overlay */
-.overlay{position:fixed;inset:0;background:#0d0b08f5;z-index:60;display:none;flex-direction:column;height:100dvh}
+.overlay{position:fixed;inset:0;background:#0d0b08;z-index:60;display:none;flex-direction:column;height:100dvh}
 .overlay.open{display:flex}
 .arena{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px;max-width:760px;width:100%;margin:0 auto}
-.vsRow{flex:none;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:start}
-.team{display:flex;flex-direction:column;gap:7px}
-.fighter{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:7px;position:relative}
-.fighter .face{font-weight:900;font-size:23px;width:42px;height:42px;display:grid;place-items:center;border-radius:9px;border:1.5px solid var(--line)}
-.fighter .bar{height:8px;background:#00000066;border-radius:99px;overflow:hidden;margin-top:5px} .fighter .bar i{display:block;height:100%;background:var(--jade);transition:width .25s}
+.vsRow{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+.team{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-content:center;gap:8px;min-height:0}
+.fighter{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 7px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;max-height:132px}
+.fighter .face{width:46px;height:46px}
+.fighter .bar{width:100%;flex:none;height:8px;background:#00000066;border-radius:99px;overflow:hidden} .fighter .bar i{display:block;height:100%;background:var(--jade);transition:width .25s}
+.team.dense .fighter{padding:4px} .team.dense .face{width:36px;height:36px}
 .fighter.enemy .bar i{background:var(--danger)}
-.fighter .statusTag{position:absolute;top:-8px;right:6px;font-size:10px;font-weight:800;background:#7a1f14;color:#ffd9d0;border-radius:999px;padding:2px 7px;display:none;z-index:3}
-.fighter.stunned .statusTag{display:block}
-.vsMid{font-family:"DotGothic16",monospace;font-size:21px;color:var(--gold);padding-top:26px}
-.pop{position:absolute;right:4px;top:-10px;font-family:"DotGothic16",monospace;color:var(--gold);font-size:19px;text-shadow:2px 2px 0 #000;animation:popA .7s forwards;pointer-events:none;white-space:nowrap;z-index:5}
+.pop{position:absolute;left:-8px;right:-8px;top:-10px;display:flex;align-items:center;justify-content:center;gap:2px;font-family:"DotGothic16",monospace;color:#f2ead8;font-size:20px;text-shadow:2px 2px 0 #000;animation:popA .7s forwards;pointer-events:none;white-space:nowrap;z-index:5}
 @keyframes popA{0%{transform:scale(.4) rotate(-8deg);opacity:0}25%{opacity:1;transform:scale(1.25) rotate(3deg)}100%{transform:translateY(-22px) scale(1);opacity:0}}
-.log{flex:1;min-height:0;background:#00000055;border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin-top:10px;font-size:12.5px;line-height:1.85;overflow-y:auto}
-.log .crit{color:var(--gold);font-weight:700} .log .kill{color:var(--danger);font-weight:700} .log .elx{color:var(--water)}
+.log{flex:none;height:19%;min-height:88px;background:#00000055;border:1px solid var(--line);border-radius:12px;padding:6px 9px;margin-top:10px;font-size:13px;overflow-y:auto;color:#f2ead8}
+.logLine{display:flex;align-items:center;gap:5px;min-height:25px} .logLine.foe{justify-content:flex-end}
+.log .crit{color:var(--gold)} .log .kill{color:var(--danger)} .log .n{font-size:13px}
 .battleBtns{flex:none;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg2);border-top:2px solid var(--line)}
-.battleBtns button{flex:1;border-radius:12px;font-weight:900;font-size:15px;padding:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:48px}
+.battleBtns button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;font-size:15px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:50px}
 .battleBtns .primary{background:var(--jade);color:#06231a;border:none}
-.resultBig{font-family:"DotGothic16",monospace;font-size:30px;text-align:center;color:var(--gold);margin:2px 0 8px;flex:none}
+.batHead{flex:none;height:50px;display:grid;place-items:center} .batHead>*{grid-area:1/1}
+.resultBig{display:grid;place-items:center;color:#e8c15a}
+@keyframes headOut{to{opacity:0}}
 /* Detail sheet */
 .sheet{position:fixed;inset:0;background:#000000aa;z-index:70;display:none;align-items:flex-end;justify-content:center}
 .sheet.open{display:flex}
@@ -136,27 +125,19 @@ button{font-family:inherit;cursor:pointer}
 .statGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .statGrid div{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 10px;display:flex;justify-content:space-between;font-size:14px}
 .closeBtn{width:100%;margin-top:12px;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;font-weight:800;padding:12px;min-height:48px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:80;background:#06231a;color:#eafff6;border:2px solid var(--jade);padding:9px 15px;border-radius:999px;font-weight:700;font-size:13.5px;display:none;max-width:92vw;text-align:center}
-@media (max-height:640px){ .heroRow h1{font-size:16px} .slot .face{width:28px;height:28px;font-size:16px} }
-@media (max-width:480px){ .card .one{display:none} .card .nm{font-size:12.5px} }
-/* ===== 疊卡 deck ===== */
-.deck{flex:none;position:relative;height:106px}
-.tile{position:absolute;top:8px;width:124px;height:88px;background:var(--panel);border:2.5px solid var(--line);border-radius:12px;color:var(--ink);transform-origin:50% 100%;transition:transform .35s cubic-bezier(.34,1.56,.64,1);padding:6px;text-align:left;box-shadow:0 4px 10px #00000055}
-.tile:active{transform:scale(1.05) rotate(0deg)!important;z-index:20!important}
-.tileCost{position:absolute;top:-9px;left:-5px;background:var(--jade-dim);color:#fff;border-radius:999px;padding:3px 9px;font-family:"Space Mono",monospace;font-weight:700;font-size:12.5px;box-shadow:0 2px 5px #00000066;z-index:2}
-.tileKey{position:absolute;top:-9px;right:-5px;background:var(--panel2);border:1.5px solid var(--gold);color:var(--gold);border-radius:999px;padding:3px 8px;font-family:"Space Mono",monospace;font-weight:700;font-size:12px;box-shadow:0 2px 5px #00000066;z-index:2}
-.tileFace{font-size:19px;font-weight:900;width:33px;height:33px;display:grid;place-items:center;border-radius:8px;border:2px solid var(--line);margin-top:5px}
-.tileName{display:block;font-weight:900;font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;line-height:1.2}
-.tileEl{display:block;font-size:10.5px;font-weight:700;margin-top:0;line-height:1.25}
-/* 窄屏招募 deck：唔疊壓、唔旋轉，卡名同 pill 完整入卡（須喺基礎 deck/tile 規則之後先唔俾級聯蓋過） */
-@media (max-width:480px){
- .deck{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;height:auto!important;min-height:106px}
- .tile{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;min-height:94px;transform:none!important}
- .tileCost{top:3px!important;left:3px!important;padding:2px 6px;font-size:11px}
- .tileKey{top:3px!important;right:3px!important;padding:2px 6px;font-size:11px}
- .tileFace{margin-top:19px}
- .tileName{white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere;font-size:12px}
-}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:80;background:#06231a;color:#eafff6;border:2px solid var(--jade);padding:9px 15px;border-radius:999px;font-size:15px;display:none;max-width:92vw} .toast.on{display:flex;align-items:center;gap:9px}
+.toast.no{border-color:var(--danger)}
+/* ===== 招募 deck: icon + number card. Rarity is the frame (colour + line style), element sits at the icon's top-left, price at the row end ===== */
+.deck{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;min-height:98px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:9px;background:var(--panel);border:2px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 5px 5px;box-shadow:0 4px 10px #00000055;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.tile:active{transform:scale(1.05)}
+.tile[data-rarity=bronze]{border:2px solid #a8683a}
+.tile[data-rarity=silver]{border:3px solid #a9b6c2}
+.tile[data-rarity=gold]{border:5px double #d9a92f;padding:7px 2px 2px}
+.tile[data-rarity=jade]{border:5px ridge #35c99e;padding:7px 2px 2px}
+.tileFace{width:44px;height:44px}
+.tileKey{position:absolute;right:-9px;bottom:-7px;display:inline-flex;align-items:center;gap:1px;background:#14110d;color:#f2ead8;border:1px solid #8a6d3b;border-radius:999px;padding:1px 4px;font-family:"Space Mono",monospace;font-weight:700;font-size:10.5px;line-height:1.2}
+.tileCost{align-self:flex-end;font-size:14px;color:var(--jadeInk)}
 .cardPop{position:fixed;inset:0;background:#00000099;z-index:65;display:none;align-items:center;justify-content:center;padding:18px}
 .cardPop.open{display:flex}
 .popCard{background:var(--bg2);width:min(330px,92vw);border:2.5px solid var(--bronze);border-radius:16px;padding:14px;animation:popSpring .38s cubic-bezier(.34,1.56,.64,1);box-shadow:0 18px 50px #000000aa}
@@ -165,33 +146,27 @@ button{font-family:inherit;cursor:pointer}
 .fighter .fxLayer{position:absolute;inset:0;pointer-events:none}
 .hitFx{position:absolute;inset:0;border-radius:12px;background:#fff;opacity:0;animation:hitFlashAnim .3s ease both}
 @keyframes hitFlashAnim{0%{opacity:0}12%{opacity:.8}100%{opacity:0}}
-.painFx{position:absolute;top:-9px;left:-5px;font-size:18px;opacity:0;animation:popA .6s ease both;filter:drop-shadow(1px 1px 0 #000)}
 .ptFx{position:absolute;left:45%;top:35%;width:8px;height:8px;border-radius:2px;opacity:0;animation:burst .55s ease-out both}
 .pop{animation-fill-mode:both;opacity:0}
 .logLine{opacity:0;animation:logIn .3s ease both}
 @keyframes logIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@keyframes numIn{from{opacity:.25}to{opacity:1}}
+@keyframes numIn{from{opacity:0}to{opacity:1}}
 .fighter .bar i{transition:none}
 .chip{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
 .chip.sel{transform:scale(1.09) translateY(-4px);z-index:3;position:relative}
-.bench.tight .chip{margin-left:-16px}
-.bench.tight .chip:first-child{margin-left:0}
-.slot{padding-top:6px}
 .slot .face.idle{animation:none}
 /* ===== 戰場主角 stage ===== */
-.stageBox{flex:1;min-height:0;display:grid;grid-template-columns:1fr 42px 1fr;gap:6px;background:radial-gradient(ellipse at 50% 108%,#4a3517 0%,var(--panel) 62%);border:2px solid var(--bronze2);border-radius:14px;padding:8px;position:relative;overflow:hidden}
+.stageBox{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.9fr) 20px minmax(86px,1fr);gap:5px;background:radial-gradient(ellipse at 50% 108%,#4a3517 0%,var(--panel) 62%);border:2px solid var(--bronze2);border-radius:14px;padding:7px;position:relative;overflow:hidden}
 .stageBox .grid{height:100%}
-.ember{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--jade);opacity:0;pointer-events:none;animation:emberFloat 4.6s ease-in infinite;z-index:0}
+.ember{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:#e8903a;opacity:0;pointer-events:none;animation:emberFloat 4.6s ease-in infinite;z-index:0}
 @keyframes emberFloat{0%{transform:translateY(0);opacity:0}18%{opacity:.85}100%{transform:translateY(-46vh);opacity:0}}
-.stageMid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;z-index:1}
-.vsEmblem{font-family:"DotGothic16",monospace;font-size:19px;color:#06231a;background:var(--gold);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;box-shadow:0 0 0 3px #8a6d3b,0 0 18px #e8c15a88;animation:vsPulse 1.8s ease-in-out infinite}
-@keyframes vsPulse{50%{transform:scale(1.1);box-shadow:0 0 0 3px #8a6d3b,0 0 26px #e8c15acc}}
-.stageSideName{font-size:11px;color:var(--muted);writing-mode:vertical-rl;letter-spacing:.25em}
-.foeStage{display:flex;flex-direction:column;gap:6px;min-height:0;z-index:1}
-.foeUnit{flex:1;background:#00000033;border:1.5px solid #5a2e26;border-radius:11px;padding:5px 7px;display:flex;gap:7px;align-items:center;min-height:0;border-bottom:4px solid #5a2e26}
-.foeUnit .face{font-size:19px;font-weight:900;width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:8px;border:2px solid var(--line)}
-.foeUnit .nm{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.foeUnit .pills{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
+.stageMid{display:grid;place-items:center;z-index:1;color:var(--star)}
+.foeStage{display:flex;flex-direction:column;gap:5px;min-height:0;z-index:1;padding:0;background:none;border:none;color:var(--ink);font:inherit}
+.foeUnit{flex:1;background:#00000033;border:1.5px solid #5a2e26;border-radius:11px;padding:4px 5px;display:flex;gap:6px;align-items:center;justify-content:center;min-height:0;border-bottom:4px solid #5a2e26}
+.foeUnit .face{width:30px;height:30px}
+.foeUnit .fc{display:flex;flex-direction:column;gap:2px}
+.foeUnit .pills{display:flex;flex-direction:column;gap:3px;font-size:11.5px}
+.foeUnit .n{background:none;border:none;padding:0;font-size:11.5px}
 /* ===== 每獸專屬攻擊粒子 ===== */
 .ptFx{position:absolute;left:46%;top:38%;opacity:0;pointer-events:none;z-index:4}
 .fx-splash{width:7px;height:7px;border-radius:50%;background:#4db8e8;animation:burst .55s ease-out both}
@@ -210,30 +185,31 @@ button{font-family:inherit;cursor:pointer}
 @keyframes waveAnim{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
 /* ===== 獎勵儀式 ===== */
 .ceremony{flex:none;display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:10px;min-height:0}
-.cerChip{background:var(--panel);border:2px solid var(--bronze);color:var(--ink);border-radius:999px;padding:8px 15px;font-weight:900;font-size:14px;opacity:0;animation:popSpring .45s cubic-bezier(.34,1.56,.64,1) both;box-shadow:0 6px 16px #00000077}
-.cerChip.gold{border-color:var(--gold);color:var(--gold);font-size:17px;box-shadow:0 0 22px #e8c15a66,0 6px 16px #00000077}
+.cerChip{display:flex;align-items:center;gap:6px;background:var(--panel);border:2px solid var(--bronze);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:15px;opacity:0;animation:popSpring .45s cubic-bezier(.34,1.56,.64,1) both;box-shadow:0 6px 16px #00000077}
+.cerChip.gold{border-color:var(--jade);color:var(--jadeInk);font-size:18px}
 /* ===== 先教後考 coach ===== */
-.coach{flex:none;display:flex;gap:8px;align-items:center;background:var(--panel);border:1.5px solid var(--jade);color:var(--ink);border-radius:11px;padding:7px 11px;font-size:13px;font-weight:700;line-height:1.45}
-.coachIcon{animation:pulseB 1s infinite;font-size:15px}
 .coachGlow{animation:coachPulse 1.05s ease-in-out infinite!important;z-index:6}
 @keyframes coachPulse{0%,100%{box-shadow:0 0 0 0 rgba(53,201,158,0)}50%{box-shadow:0 0 0 5px rgba(53,201,158,.45)}}
-.battleHint{flex:none;text-align:center;color:var(--muted);font-size:12px;margin-bottom:4px}
 /* ===== 鎖定 LOCK (GAME FOCUS LOCK, Hector 2026-11-21) — top corner, 44px hit, 22px icon, icon = current state ===== */
-.topbar{padding-right:60px}
+.topbar{padding-right:60px;min-height:56px;flex-wrap:nowrap;gap:0;justify-content:space-evenly}
+.topbar .n{font-size:15px;gap:5px} .topbar .jadeN{color:var(--jadeInk)} .topbar .winN{color:var(--star)}
 .lockHost{position:fixed;top:calc(4px + env(safe-area-inset-top));right:8px;z-index:61;--dfl-on:var(--jade);--dfl-on-ink:#06231a}
 .lockHost .dawn-lock-toggle{border-radius:50%;border:1.5px solid var(--line);background:var(--panel);color:var(--muted)}
 .lockHost .dawn-lock-toggle[aria-pressed=true]{background:var(--jade);border-color:var(--jade);color:#06231a}
 html.dawn-focus-locked,html.dawn-focus-locked body{touch-action:none}
 html.dawn-focus-locked .log{overflow-y:hidden;touch-action:none}
 /* ===== 難度 difficulty (start screen) ===== */
-.diffRow{flex:none;display:flex;gap:6px;align-items:stretch}
-.diffRow .dLab{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.12em;margin-right:4px}
-.diffRow .dDots{font-size:9px;letter-spacing:2px;color:var(--muted);margin-left:4px}
-.diffRow button{flex:1;min-height:44px;background:var(--panel);color:var(--muted);border:1.5px solid var(--line);border-radius:11px;padding:3px 6px;font-weight:900;font-size:13.5px;line-height:1.2}
-.diffRow button{text-align:left;padding:3px 12px}
-.diffRow button small{display:block;font-family:"Space Mono",monospace;font-weight:700;font-size:10px;opacity:.9}
-.diffRow button.on{background:var(--panel2);color:var(--ink);border-color:var(--jade);box-shadow:inset 0 -3px 0 var(--jade)}
-.diffRow button[data-diff="hell"].on{border-color:var(--danger);color:var(--danger);box-shadow:inset 0 -3px 0 var(--danger)}
+.diffRow{flex:none;display:flex}
+.diffRow button{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;background:var(--panel2);color:var(--ink);border:1.5px solid var(--jade);border-radius:11px;padding:3px 12px;font-size:13.5px}
+.diffRow .lv{display:flex;gap:3px} .diffRow .lv .dim{opacity:.25}
+.diffRow button[data-diff="fierce"]{border-color:var(--gold)} .diffRow button[data-diff="fierce"] .lv{color:var(--star)}
+.diffRow button[data-diff="hell"]{border:2.5px solid var(--danger)} .diffRow button[data-diff="hell"] .lv{color:var(--danger)}
+/* detail sheets: this is where the words live */
+.guide{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px} .guide li{display:flex;gap:10px;align-items:center;font-size:14.5px;line-height:1.5} .guide .g{flex:none;width:44px;display:flex;justify-content:center;gap:2px;color:var(--star)}
+.guide .now{font-weight:800} .sheetBox .el{display:inline-flex;align-items:center;gap:3px}
+button:focus-visible{outline:2.5px solid var(--jade);outline-offset:2px}
+@media (min-width:640px) and (min-height:700px){.stageBox .face,.stageBox .n,.stageBox .stars,.tileFace,.fighter .face,.fighter .stars{zoom:1.4}}
+@media (prefers-reduced-motion:reduce){.face.idle,.mergeBadge,.ember{animation:none} .coachGlow{animation:none!important;box-shadow:0 0 0 4px rgba(53,201,158,.6)}}
 </style>
 <style id="battleFx"></style>
 <meta name="description" content="玉降系列獸鬥對戰遊戲 — 招募、合體、升星，砌最強獸陣。免費即玩｜繁中・English・日本語・한국어" />
@@ -254,11 +230,9 @@ html.dawn-focus-locked .log{overflow-y:hidden;touch-action:none}
 </head>
 <body>
 <div class="topbar">
-  <div class="logo">玉降<span>獸鬥</span></div>
-  <span class="pill jade">◆ <span data-i="jade">玉</span> <span id="jadeVal">60</span></span>
-  <span class="pill"><span data-i="stageW">關</span> <span id="stageVal">1</span>/5</span>
-  <span class="pill gold"><span data-i="winW">勝</span> <span id="winVal">0</span></span>
-  <div class="spacer"></div>
+  <span class="n jadeN" id="jadeRes" role="img"></span>
+  <span class="n" id="stageRes" role="img"></span>
+  <span class="n winN" id="winRes" role="img"></span>
   <div class="langs" id="langs">
     <button data-lang="zh">繁</button><button data-lang="en">EN</button><button data-lang="ja">日</button><button data-lang="ko">한</button>
   </div>
@@ -267,30 +241,20 @@ html.dawn-focus-locked .log{overflow-y:hidden;touch-action:none}
 <div class="lockHost" id="lockHost"></div>
 
 <div class="stage">
-  <div class="heroRow">
-    <h1 id="heroTitle"></h1>
-    <div class="ruleStrip" id="ruleStrip"></div>
-  </div>
+  <h1 class="sr" id="heroTitle"></h1>
   <div class="diffRow" id="diffRow"></div>
 
-  <div class="secLabel"><span data-i="secStage">戰場</span><b>STAGE</b><span class="mono" id="stageName" style="letter-spacing:0;color:var(--ink)"></span><span style="letter-spacing:0;font-weight:400" id="rowHint"></span></div>
   <div class="stageBox" id="stageBox">
     <span class="ember" style="left:12%;animation-delay:0s"></span><span class="ember" style="left:34%;animation-delay:1.4s"></span><span class="ember" style="left:56%;animation-delay:2.3s"></span><span class="ember" style="left:74%;animation-delay:.7s"></span><span class="ember" style="left:88%;animation-delay:3.1s"></span>
     <div class="grid" id="grid"></div>
-    <div class="stageMid"><div class="vsEmblem">VS</div><div class="stageSideName" id="stageSideName"></div></div>
-    <div class="foeStage" id="enemyStage"></div>
+    <div class="stageMid" id="stageMid"></div>
+    <button type="button" class="foeStage" id="enemyStage"></button>
   </div>
 
-  <div class="secLabel"><span data-i="secSyn">羈絆 · 五行</span><b>SYNERGY</b></div>
-  <div class="synBar" id="synBar"></div>
-
-  <div class="secLabel"><span data-i="secBench">獸欄</span><b>BENCH</b><span style="letter-spacing:0;font-weight:400" data-i="benchHint">點獸 → 點空格上陣 · 點格撤下 · 🔍 睇雷達</span></div>
-  <div class="bench" id="bench"></div>
-
-  <div class="secLabel"><span data-i="secShop">招募</span><b>SHOP</b></div>
+  <button type="button" class="synBar" id="synBar"></button>
+  <div class="benchRow"><span id="benchIcon"></span><div class="bench" id="bench"></div></div>
   <div class="deck" id="shop"></div>
-
-  <div class="coach" id="coach"></div>
+  <div class="sr" id="coach" role="status"></div>
   <div class="ctaBar">
     <button class="sub" id="refreshBtn"></button>
     <button class="main" id="fightBtn"></button>
@@ -299,12 +263,9 @@ html.dawn-focus-locked .log{overflow-y:hidden;touch-action:none}
 
 <div class="overlay" id="battleOverlay">
   <div class="arena">
-    <div class="resultBig" id="battleTitle"></div>
-    <div class="resultBig" id="battleResult" style="min-height:38px"></div>
-    <div class="battleHint" id="battleHint"></div>
+    <div class="batHead"><div class="resultBig" id="battleTitle" role="img"></div><div class="resultBig" id="battleResult" role="img"></div></div>
     <div class="vsRow">
       <div class="team" id="myTeam"></div>
-      <div class="vsMid">VS</div>
       <div class="team" id="foeTeam"></div>
     </div>
     <div class="ceremony" id="ceremony"></div>
@@ -318,9 +279,10 @@ html.dawn-focus-locked .log{overflow-y:hidden;touch-action:none}
 
 <div class="cardPop" id="cardPop"><div class="popCard" id="popCard"></div></div>
 <div class="sheet" id="sheet"><div class="sheetBox" id="sheetBox"></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
+<script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.6.0"></script>
 <script>
 /* ================= DATA ================= */
 var BEASTS=[
@@ -370,6 +332,33 @@ function trN(t){return T('tribes')[t]||t;}
 function rarN(r){return T('rars')[r]||r;}
 function fmt(s,obj){return s.replace(/\{(\w)\}/g,function(m,k){return obj[k];});}
 
+/* ================= GLYPHS (icon law, conv-1771) =================
+   Default surfaces show icon + number only; every shape comes from the shared Dawn Glyph Lib
+   (dawnstudio.app/lib/dawn-glyph/v1), never from here. The words live in aria-label and in the detail sheets. */
+var ELID={'水':'elem-water','火':'elem-fire','木':'elem-wood','金':'elem-metal','土':'elem-earth'};
+var ELS=['金','木','水','火','土'];
+var RARK={'銅':'bronze','銀':'silver','金':'gold','玉':'jade'};
+var UIW={jade:'jade',stage:'stageW',victory:'winW','hp-ok':'hp','act-fight':'atk',aegis:'def',boot:'spd',foe:'diffW',beast:'secBench','tribe-yokai':'synYao'};
+var UIC={star:'★',retry:'↻',info:'?',check:'✓','hp-ko':'✕',crit:'!',speed:'»'};
+var GLYPHS=BEASTS.map(function(b){return b.id;}).concat(ELS.map(function(e){return ELID[e];}),Object.keys(UIW),Object.keys(UIC));
+var DG=window.DawnGlyph||null;
+if(DG)DG.mountSprite(GLYPHS.filter(function(i){return DG.has(i);}));
+/* a blocked or stale lib must not blank the board: say it in the console and show the word for that glyph */
+GLYPHS.forEach(function(i){if(!DG||!DG.has(i))console.error('beastbrawl: shared Dawn Glyph Lib has no "'+i+'", showing its word');});
+function glyph(id,size,color){
+ var st=color?' style="color:'+color+'"':'';
+ if(DG&&DG.has(id))return DG.use(id,{size:size}).replace('<svg ','<svg'+st+' ');
+ var b=def(id),w=b?b.kanji:UIW[id]?T(UIW[id]):UIC[id]||ELS.filter(function(e){return ELID[e]===id;})[0]||'';
+ return '<span class="dgf" aria-hidden="true" style="font-size:'+Math.round(size*.7)+'px'+(color?';color:'+color:'')+'">'+w+'</span>';
+}
+function plain(t){return String(t).replace(/<[^>]*>/g,'');}
+function esc(t){return plain(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;');}
+function num(v){return v>=10000?(v/1000).toFixed(v>=100000?0:1)+'k':String(v);}
+function ic(id,v,size,cls){return '<span class="n'+(cls?' '+cls:'')+'">'+glyph(id,size||13)+v+'</span>';}
+function stars(k,size){var h='';for(var i=0;i<k;i++)h+=glyph('star',size||9);return '<span class="stars">'+h+'</span>';}
+function face(b,size,cls,style,extra){return '<span class="face '+(cls||'')+'" style="background:'+ELBG[b.el]+';'+(style||'')+'">'+glyph(b.id,size,ELCOL[b.el])+'<span class="elBadge" style="color:'+ELCOL[b.el]+'">'+glyph(ELID[b.el],11)+'</span>'+(extra||'')+'</span>';}
+function say(el,html,label){el.innerHTML=html;el.setAttribute('aria-label',plain(label));}
+
 /* ================= GAME ================= */
 var state={jade:60,stage:1,wins:0,owned:[],formation:[null,null,null,null,null,null,null,null,null],shop:[],selected:null,uid:1,speed:1,battling:false,fought:false,recruited:false,diff:'norm'};
 var DIFF_KEY='beastbrawl-diff-v1';
@@ -400,7 +389,9 @@ function foeStats(b,star){var d=curDiff();var s=scaled(b,star);var esc=state.sta
 function winReward(){return Math.round((30+Math.min(state.stage,5)*10)*curDiff().reward);}
 function scaled(b,star){var m=star===2?1.8:star===3?3:1;return b.stats.map(function(v){return Math.round(v*m)});}
 function hpOf(stats){return stats[3]*10;}
-function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none'},2200);}
+var toastT=null;
+/* html = what the eye gets (icon + number), msg = the same in words for a screen reader */
+function toast(msg,html,no){var t=document.getElementById('toast');t.innerHTML='<span class="sr">'+esc(msg)+'</span>'+html;t.className='toast on'+(no?' no':'');clearTimeout(toastT);toastT=setTimeout(function(){t.className='toast';},2200);}
 var AC=null;function beep(f,d,type){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.07,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.08));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.08));}catch(e){}}
 function radarSVG(stats,size){
  var cx=size/2,cy=size/2,R=size/2-15,pts='',grid='';
@@ -413,53 +404,58 @@ function activeSynergy(){
  var placed=state.formation.filter(Boolean).map(function(u){return state.owned.find(function(o){return o.uid===u});}).filter(Boolean);
  var els={};placed.forEach(function(o){els[def(o.id).el]=1;});
  var yao=placed.filter(function(o){return def(o.id).tribe==='妖';}).length;
- return {five:Object.keys(els).length>=3, yao:yao>=2, count:placed.length};
+ return {five:Object.keys(els).length>=3, yao:yao>=2, els:els, yaoN:yao};
 }
 function applyLang(){
  document.documentElement.lang=lang==='zh'?'zh-Hant':lang;
  document.querySelectorAll('[data-i]').forEach(function(el){el.textContent=T(el.getAttribute('data-i'));});
- document.getElementById('heroTitle').innerHTML=T('hero');
- document.getElementById('ruleStrip').innerHTML=T('rules').map(function(r){return '<span>'+r+'</span>';}).join('');
- document.getElementById('rowHint').textContent='· '+T('rowHint');
- document.getElementById('refreshBtn').innerHTML=T('refresh');
- document.getElementById('fightBtn').textContent=T('fight');
- document.getElementById('speedBtn').textContent=state.speed===2?T('slow'):T('speed');
- document.getElementById('closeBattle').textContent=T('backForm');
- document.getElementById('battleHint').textContent=T('battleHint');
+ document.getElementById('heroTitle').textContent=(lang==='en'?'Beastbrawl':'獸鬥 Beastbrawl')+' — '+T('hero').replace(/<[^>]*>/g,'');
+ say(document.getElementById('refreshBtn'),glyph('retry',20)+ic('jade',5,16),T('refresh').replace(/[↻]\s*/,''));
+ say(document.getElementById('fightBtn'),glyph('act-fight',30),T('fight').replace(/[⚔]\s*/,''));
+ say(document.getElementById('closeBattle'),glyph('check',26),T('backForm'));
+ document.getElementById('benchIcon').innerHTML=glyph('beast',18);
+ document.getElementById('stageMid').innerHTML=glyph('act-fight',20);
+ speedLabel();
  document.querySelectorAll('#langs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lang')===lang);});
  if(LOCK)LOCK.relabel();
 }
+function speedLabel(){say(document.getElementById('speedBtn'),glyph('speed',22)+'<span class="n">×'+state.speed+'</span>',(state.speed===2?T('slow'):T('speed')).replace(/[⏩⏸]\s*/,''));}
+function stageNo(){return Math.min(state.stage,5)+'/5'+(state.stage>5?'+'+(state.stage-5):'');}
 function render(){
- document.getElementById('jadeVal').textContent=state.jade;
- document.getElementById('stageVal').textContent=Math.min(state.stage,5);
- document.getElementById('winVal').textContent=state.wins;
+ say(document.getElementById('jadeRes'),glyph('jade',18)+num(state.jade),T('jade')+' '+state.jade);
+ say(document.getElementById('stageRes'),glyph('stage',18)+stageNo(),T('stageW')+' '+stageNo());
+ say(document.getElementById('winRes'),glyph('victory',19)+num(state.wins),T('winW')+' '+state.wins);
  var si=Math.min(state.stage,5)-1;
- document.getElementById('stageName').textContent='— '+T('stageNames')[si]+(state.stage>5?' +'+(state.stage-5):'');
- document.getElementById('stageSideName').textContent=T('stageNames')[si];
- document.getElementById('enemyStage').innerHTML=STAGEFOES[si].map(function(f){var b=def(f[0]);var s=foeStats(b,f[1]);return '<div class="foeUnit"><div class="face idle" style="background:'+ELBG[b.el]+';animation-delay:'+(Math.random()*.6)+'s">'+b.kanji+'</div><div style="min-width:0"><div class="nm">'+bname(b)+' <span style="color:var(--gold)">'+'★'.repeat(f[1])+'</span></div><div class="pills"><span class="el el-'+b.el+'">'+elN(b.el)+'</span><span class="pill" style="font-size:10.5px;padding:2px 6px">'+T('hp')+' '+hpOf(s)+'</span><span class="pill" style="font-size:10.5px;padding:2px 6px">'+T('atk')+' '+s[0]+'</span></div></div></div>';}).join('');
+ say(document.getElementById('enemyStage'),STAGEFOES[si].map(function(f){var b=def(f[0]);var s=foeStats(b,f[1]);return '<span class="foeUnit"><span class="fc">'+face(b,24,'idle','animation-delay:'+(Math.random()*.6)+'s')+stars(f[1])+'</span><span class="pills">'+ic('hp-ok',num(hpOf(s)),12,'pill')+ic('act-fight',num(s[0]),12,'pill')+'</span></span>';}).join(''),
+  T('secEnemy')+' — '+T('stageNames')[si]+': '+STAGEFOES[si].map(function(f){return bname(def(f[0]))+' ★'+f[1];}).join(', '));
  var syn=activeSynergy();
- document.getElementById('synBar').innerHTML=
-  '<div class="syn '+(syn.five?'on':'')+'"><b>'+T('synFive')+'</b> · '+T('synFiveD')+' '+(syn.five?T('active'):'('+syn.count+' '+T('fielded')+')')+'</div>'+
-  '<div class="syn '+(syn.yao?'on':'')+'"><b>'+T('synYao')+'</b> · '+T('synYaoD')+' '+(syn.yao?T('active'):'')+'</div>';
+ say(document.getElementById('synBar'),
+  '<span class="syn '+(syn.five?'on':'')+'">'+ELS.map(function(e){return '<span class="'+(syn.els[e]?'lit':'dim')+'" style="--c:'+ELCOL[e]+'">'+glyph(ELID[e],11)+'</span>';}).join('')+ic('act-fight','+15',14)+'</span>'+
+  '<span class="syn '+(syn.yao?'on':'')+'">'+ic('tribe-yokai',Math.min(syn.yaoN,2)+'/2',15)+ic('boot','+20%',14)+'</span><span class="synInfo">'+glyph('info',22)+'</span>',
+  T('synFive')+': '+T('synFiveD')+(syn.five?' '+T('active'):'')+'; '+T('synYao')+': '+T('synYaoD')+(syn.yao?' '+T('active'):''));
  var g=document.getElementById('grid');g.innerHTML='';
  state.formation.forEach(function(uid,i){
   var slot=document.createElement('button');slot.className='slot';
-  var row=i<3?T('front'):i<6?T('mid'):T('back');slot.innerHTML='<span class="rowTag">'+row+'</span>';
+  var row=i<3?T('front'):i<6?T('mid'):T('back'),rowG=i<3?'aegis':i<6?null:'act-fight';
   if(uid){var o=state.owned.find(function(x){return x.uid===uid});var b=def(o.id);var s=scaled(b,o.star);
-   slot.classList.add('filled');slot.innerHTML+='<div class="face idle" style="background:'+ELBG[b.el]+';animation-delay:'+(i*.17)+'s">'+b.kanji+'</div><div class="nm">'+bname(b)+' <span class="stars">'+'★'.repeat(o.star)+'</span></div><div class="hpbar"><i style="width:100%"></i></div><span class="pill" style="font-size:10.5px;padding:2px 6px">'+T('hp')+' '+hpOf(s)+'</span>';
+   slot.classList.add('filled');
+   say(slot,(rowG?'<span class="rowTag">'+glyph(rowG,11)+'</span>':'')+face(b,26,'idle')+stars(o.star)+ic('hp-ok',num(hpOf(s)),11),row+' · '+bname(b)+' ★'+o.star+' · '+T('hp')+' '+hpOf(s));
+   slot.querySelector('.n').style.fontSize='11.5px';
    slot.onclick=function(){state.formation[i]=null;saveGame();render();beep(300,.06);};
   } else {
-   slot.innerHTML+='<div class="plusSign">＋</div><div style="font-size:11px;color:var(--muted)">'+T('deploy')+'</div>';
-   slot.onclick=function(){if(state.selected!=null){if(state.formation.indexOf(state.selected)>=0){toast(T('already'));return;} state.formation[i]=state.selected;state.selected=null;beep(660,.07);saveGame();render();}else toast(T('pickFirst'));};
+   say(slot,'<span class="plusSign">+</span>'+(rowG?'<span class="rowBonus n">'+glyph(rowG,11)+(i<3?'+20%':'+15%')+'</span>':''),row+' · '+T('deploy'));
+   slot.onclick=function(){if(state.selected!=null){if(state.formation.indexOf(state.selected)>=0){var so=state.owned.find(function(x){return x.uid===state.selected;});toast(T('already'),face(def(so.id),24)+glyph('check',20),true);return;} state.formation[i]=state.selected;state.selected=null;beep(660,.07);saveGame();render();}else toast(T('pickFirst'),glyph('beast',22)+'↓',true);};
   }
   g.appendChild(slot);
  });
- var bench=document.getElementById('bench');bench.innerHTML='';bench.className='bench'+(state.owned.length>4?' tight':'');
- if(!state.owned.length)bench.innerHTML='<div class="empty">'+T('benchEmpty')+'</div>';
+ var bench=document.getElementById('bench');bench.innerHTML='';
+ if(!state.owned.length)bench.innerHTML='<div class="empty" role="img" aria-label="'+esc(T('benchEmpty'))+'">'+glyph('beast',22)+'↓'+ic('jade','12+',15)+'</div>';
  var counts={};state.owned.forEach(function(o){var k=o.id+'_'+o.star;counts[k]=(counts[k]||0)+1;});
  state.owned.forEach(function(o){var b=def(o.id);var canMerge=counts[o.id+'_'+o.star]>=3&&o.star<3;
   var c=document.createElement('button');c.className='chip'+(state.selected===o.uid?' sel':'');
-  c.innerHTML='<span class="face idle" style="background:'+ELBG[b.el]+'">'+b.kanji+'</span><span><b>'+bname(b)+'</b> <span style="color:var(--gold)">'+'★'.repeat(o.star)+'</span><br><span style="font-size:11px;color:var(--muted)">'+elN(b.el)+' · '+trN(b.tribe)+(state.formation.indexOf(o.uid)>=0?' · '+T('deployed'):'')+'</span></span>'+(canMerge?'<span class="mergeBadge">3→1!</span>':'');
+  var fielded=state.formation.indexOf(o.uid)>=0;
+  say(c,face(b,26,'idle')+stars(o.star)+(fielded?'<span class="onField">'+glyph('check',12)+'</span>':'')+(canMerge?'<span class="mergeBadge">3→1</span>':''),bname(b)+' ★'+o.star+' · '+elN(b.el)+' · '+trN(b.tribe)+(fielded?' · '+T('deployed'):''));
+  c.setAttribute('aria-pressed',state.selected===o.uid);
   var lpT=null,lpF=false;
   c.addEventListener('pointerdown',function(){lpF=false;lpT=setTimeout(function(){lpF=true;showDetail(o.id,o.star);},480);});
   c.addEventListener('pointerup',function(){clearTimeout(lpT);});
@@ -470,9 +466,8 @@ function render(){
  var shop=document.getElementById('shop');shop.innerHTML='';
  state.shop.forEach(function(id,idx){var b=def(id);var s=b.stats;
   var tile=document.createElement('button');tile.className='tile';
-  tile.style.left=(idx*22)+'%';tile.style.zIndex=idx+1;tile.style.borderColor=ELCOL[b.el];
-  tile.style.transform='rotate('+((idx-1.5)*3.5)+'deg)';
-  tile.innerHTML='<span class="tileCost">◆'+b.cost+'</span><span class="tileKey">'+T('atk')+s[0]+'</span><span class="tileFace idle" style="background:'+ELBG[b.el]+'">'+b.kanji+'</span><span class="tileName">'+bname(b)+'</span><span class="tileEl" style="color:'+ELCOL[b.el]+'">'+elN(b.el)+' · '+rarN(b.rar)+'</span>';
+  tile.setAttribute('data-rarity',RARK[b.rar]);
+  say(tile,face(b,34,'tileFace idle','','<span class="tileKey">'+glyph('act-fight',10)+s[0]+'</span>')+'<span class="tileCost n">'+glyph('jade',15)+b.cost+'</span>',T('recruit')+' '+bname(b)+' · '+elN(b.el)+' · '+rarN(b.rar)+T('grade')+' · '+T('atk')+' '+s[0]+' · '+T('jade')+' '+b.cost);
   var lpTimer=null,lpFired=false;
   tile.addEventListener('pointerdown',function(){lpFired=false;lpTimer=setTimeout(function(){lpFired=true;showDetail(id,1);},480);});
   tile.addEventListener('pointerup',function(){clearTimeout(lpTimer);});
@@ -489,8 +484,9 @@ function renderDiff(){
  var row=document.getElementById('diffRow');if(!row)return;
  /* one control (screen-first budget): shows the current tier + its enemy numbers; a tap cycles 凡境 → 凶境 → 地獄 */
  var k=state.diff,d=DIFFS[k],nxt=DIFF_ORDER[(DIFF_ORDER.indexOf(k)+1)%DIFF_ORDER.length];
- var nums=k==='norm'?T('diffBase'):(T('atk')+'×'+d.atk+' · '+T('hp')+'×'+d.hp+' · '+T('spd')+'×'+d.spd);
- row.innerHTML='<button type="button" id="diffBtn" data-diff="'+k+'" class="on" aria-label="'+T('diffW')+': '+T('diffNames')[k]+' — '+nums+' ▸ '+T('diffNames')[nxt]+'"><span class="dLab">'+T('diffW')+'</span> '+T('diffNames')[k]+' <span class="dDots">'+DIFF_ORDER.map(function(x){return x===k?'●':'○';}).join('')+'</span><small>'+nums+'</small></button>';
+ var nums=k==='norm'?T('diffBase'):(T('atk')+'×'+d.atk+' · '+T('hp')+'×'+d.hp+' · '+T('spd')+'×'+d.spd),lv=DIFF_ORDER.indexOf(k);
+ row.innerHTML='<button type="button" id="diffBtn" data-diff="'+k+'"><span class="lv">'+DIFF_ORDER.map(function(x,i){return '<span class="'+(i<=lv?'':'dim')+'">'+glyph('foe',20)+'</span>';}).join('')+'</span>'+ic('act-fight','×'+d.atk,15)+ic('hp-ok','×'+d.hp,15)+ic('boot','×'+d.spd,15)+'</button>';
+ document.getElementById('diffBtn').setAttribute('aria-label',T('diffW')+': '+T('diffNames')[k]+' — '+nums+' ▸ '+T('diffNames')[nxt]);
  document.getElementById('diffBtn').onclick=function(){if(state.battling)return;state.diff=nxt;try{localStorage.setItem(DIFF_KEY,state.diff);}catch(e){}beep(state.diff==='hell'?160:600,.08);render();};
 }
 function coachStep(){
@@ -508,8 +504,8 @@ function applyCoach(){
  var step=coachStep();
  var bar=document.getElementById('coach');if(!bar)return;
  var key={pick:'coachPick',slot:'coachSlot',fight:'coachFight',recruit:'coachRecruit',merge:'coachMerge',free:'coachFree'}[step];
- bar.innerHTML='<span class="coachIcon">🧭</span><span>'+T(key)+'</span>';
- bar.style.display=(step==='free'&&taught)?'none':'flex';
+ /* the glow points at the next tap; the words go to screen readers here and to everyone in the guide sheet */
+ var line=step==='free'&&taught?'':T(key);if(bar.textContent!==line)bar.textContent=line;
  document.querySelectorAll('.coachGlow').forEach(function(el){el.classList.remove('coachGlow');});
  if(taught)return;
  if(step==='pick'){document.querySelectorAll('#bench .chip').forEach(function(c){c.classList.add('coachGlow');});}
@@ -521,7 +517,7 @@ function applyCoach(){
 function openCardPop(idx){
  var id=state.shop[idx];if(!id)return;var b=def(id);var s=b.stats;
  var pop=document.getElementById('cardPop');
- document.getElementById('popCard').innerHTML='<div style="display:flex;gap:8px;align-items:center"><span class="face idle" style="background:'+ELBG[b.el]+';font-size:24px;font-weight:900;width:48px;height:48px;display:grid;place-items:center;border-radius:10px;border:2px solid '+ELCOL[b.el]+'">'+b.kanji+'</span><span style="flex:1"><b style="font-size:19px">'+bname(b)+'</b> <span style="color:var(--gold)">★1</span><br><span class="el el-'+b.el+'">'+elN(b.el)+'</span> <span class="rar">'+rarN(b.rar)+' · '+trN(b.tribe)+'</span></span><span class="pill jade" style="font-size:14px">◆ '+b.cost+'</span></div><div style="text-align:center;margin:6px 0">'+radarSVG(s,168)+'</div><p style="color:var(--muted);font-size:13px;line-height:1.55;margin:4px 0">'+bone(b)+'</p><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="pill">'+T('atk')+s[0]+'</span><span class="pill">'+T('def')+s[1]+'</span><span class="pill">'+T('spd')+s[2]+'</span><span class="pill">'+T('hp')+hpOf(s)+'</span><span class="pill">術'+s[4]+'</span><span class="pill">運'+s[5]+'</span></div><div style="display:flex;gap:7px;margin-top:10px"><button class="cost" id="popBuy" style="min-height:46px;font-size:14px">'+T('recruit')+' ◆ '+b.cost+'</button><button class="radarBtn" id="popDetail" style="min-height:46px">'+T('radar')+'</button><button class="radarBtn" id="popClose" style="min-height:46px">✕</button></div>';
+ document.getElementById('popCard').innerHTML='<div style="display:flex;gap:8px;align-items:center">'+face(b,38,'idle','width:52px;height:52px')+'<span style="flex:1"><b style="font-size:19px">'+bname(b)+'</b> <span style="color:var(--gold)">★1</span><br><span class="el el-'+b.el+'">'+elN(b.el)+'</span> <span class="rar">'+rarN(b.rar)+' · '+trN(b.tribe)+'</span></span><span class="pill jade" style="font-size:14px">'+glyph('jade',15)+b.cost+'</span></div><div style="text-align:center;margin:6px 0">'+radarSVG(s,168)+'</div><p style="color:var(--muted);font-size:13px;line-height:1.55;margin:4px 0">'+bone(b)+'</p><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="pill">'+T('atk')+s[0]+'</span><span class="pill">'+T('def')+s[1]+'</span><span class="pill">'+T('spd')+s[2]+'</span><span class="pill">'+T('hp')+hpOf(s)+'</span><span class="pill">術'+s[4]+'</span><span class="pill">運'+s[5]+'</span></div><div style="display:flex;gap:7px;margin-top:10px"><button class="cost" id="popBuy" style="min-height:46px;font-size:14px">'+T('recruit')+' <span class="n" style="vertical-align:-3px">'+glyph('jade',16)+b.cost+'</span></button><button class="radarBtn" id="popDetail" style="min-height:46px">'+T('radar')+'</button><button class="radarBtn" id="popClose" style="min-height:46px">✕</button></div>';
  pop.classList.add('open');
  document.getElementById('popBuy').onclick=function(){pop.classList.remove('open');buy(idx);};
  document.getElementById('popDetail').onclick=function(){pop.classList.remove('open');showDetail(id,1);};
@@ -536,19 +532,38 @@ function confirmMerge(o){
  state.formation=state.formation.map(function(u){return same.slice(0,3).some(function(x){return x.uid===u})?null:u;});
  state.owned.push({uid:keepUid,id:o.id,star:o.star+1});
  saveGame();
- toast(fmt(T('merged'),{n:bname(def(o.id)),s:o.star+1}));beep(880,.15,'triangle');setTimeout(function(){beep(1320,.2,'triangle')},90);
+ toast(fmt(T('merged'),{n:bname(def(o.id)),s:o.star+1}),face(def(o.id),24)+stars(o.star+1,14)+'<span class="n">×1.8</span>');beep(880,.15,'triangle');setTimeout(function(){beep(1320,.2,'triangle')},90);
  render();return true;
 }
 function rollShop(){state.shop=[];for(var i=0;i<4;i++)state.shop.push(BEASTS[Math.floor(Math.random()*BEASTS.length)].id);}
-function buy(idx){var id=state.shop[idx];var b=def(id);if(state.jade<b.cost){toast(fmt(T('noJade'),{r:winReward()}));beep(180,.12);return;} state.jade-=b.cost;state.owned.push({uid:state.uid++,id:id,star:1});state.shop.splice(idx,1);state.recruited=true;try{localStorage.setItem('sd_taught','1');}catch(e){} toast(fmt(T('recruited'),{n:bname(b)}));beep(740,.09);saveGame();render();}
+function buy(idx){var id=state.shop[idx];var b=def(id);if(state.jade<b.cost){toast(fmt(T('noJade'),{r:winReward()}),ic('jade',state.jade+'/'+b.cost,18)+ic('victory','+'+winReward(),20),true);beep(180,.12);return;} state.jade-=b.cost;state.owned.push({uid:state.uid++,id:id,star:1});state.shop.splice(idx,1);state.recruited=true;try{localStorage.setItem('sd_taught','1');}catch(e){} toast(fmt(T('recruited'),{n:bname(b)}),face(b,24)+glyph('check',20));beep(740,.09);saveGame();render();}
+/* ---- detail sheets for what the board shows as icons only ---- */
+function openSheet(html){document.getElementById('sheetBox').innerHTML=html+'<button class="closeBtn" id="sheetClose">'+T('close')+'</button>';
+ var sh=document.getElementById('sheet');sh.classList.add('open');document.getElementById('sheetBox').scrollTop=0;
+ document.getElementById('sheetClose').onclick=function(){sh.classList.remove('open');};}
+function openGuide(){
+ var r=T('rules'),els=ELS.map(function(e){return glyph(ELID[e],15,ELCOL[e]);});
+ function li(g,t,cls){return '<li class="'+(cls||'')+'"><span class="g">'+g+'</span><span>'+t+'</span></li>';}
+ openSheet('<h3>'+T('hero')+'</h3><ul class="guide">'+li(glyph('info',22),T({pick:'coachPick',slot:'coachSlot',fight:'coachFight',recruit:'coachRecruit',merge:'coachMerge',free:'coachFree'}[coachStep()]),'now')+
+  li(els.slice(0,2).join(''),r[0]+' — '+ELS.map(function(e){return fmt('{a}→{b}',{a:elN(e),b:elN(COUNTER[e])});}).join(' · '))+li(glyph('aegis',22),r[1])+li(glyph('act-fight',22),r[2])+li(glyph('star',22),r[3])+li(glyph('hp-ok',22),r[4])+
+  li(els.slice(2,5).join(''),'<b>'+T('synFive')+'</b> · '+T('synFiveD'))+li(glyph('tribe-yokai',22),'<b>'+T('synYao')+'</b> · '+T('synYaoD'))+
+  li(glyph('foe',22),T('diffW')+': '+DIFF_ORDER.map(function(k){return T('diffNames')[k];}).join(' → '))+li(glyph('beast',22),T('benchHint'))+li(glyph('boot',22),T('battleHint'))+'</ul>');
+}
+function openFoes(){
+ var si=Math.min(state.stage,5)-1;
+ openSheet('<h3>'+T('secEnemy')+' · '+T('stageNames')[si]+'</h3><ul class="guide">'+STAGEFOES[si].map(function(f){var b=def(f[0]),s=foeStats(b,f[1]);
+  return '<li><span class="g">'+face(b,26)+'</span><span><b>'+bname(b)+'</b> '+'★'.repeat(f[1])+' · '+elN(b.el)+' · '+trN(b.tribe)+'<br>'+T('hp')+' '+hpOf(s)+' · '+T('atk')+' '+s[0]+' · '+T('def')+' '+s[1]+' · '+T('spd')+' '+s[2]+'</span></li>';}).join('')+'</ul>');
+}
+document.getElementById('synBar').onclick=openGuide;
+document.getElementById('enemyStage').onclick=openFoes;
 function showDetail(id,star){var b=def(id);var s=scaled(b,star);
- document.getElementById('sheetBox').innerHTML='<div style="display:flex;gap:14px;align-items:flex-start"><div>'+radarSVG(s,180)+'</div><div style="flex:1"><h3>'+bname(b)+' <span style="color:var(--gold);font-size:18px">'+'★'.repeat(star)+'</span></h3><div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0"><span class="el el-'+b.el+'">'+elN(b.el)+'</span><span class="pill" style="font-size:12px">'+trN(b.tribe)+'</span><span class="pill" style="font-size:12px">'+rarN(b.rar)+T('grade')+'</span><span class="pill jade" style="font-size:12px">◆ '+b.cost+'</span></div><p class="one">'+bone(b)+'</p><p style="font-size:13px;color:var(--muted)">'+fmt(T('counters'),{a:elN(b.el),b:elN(COUNTER[b.el])})+'</p></div></div><div class="statGrid">'+AXES.map(function(a,i){return '<div><span>'+a+'</span><b class="mono">'+s[i]+'</b></div>';}).join('')+'<div><span>'+T('hpFull')+'</span><b class="mono">'+hpOf(s)+'</b></div><div><span>'+T('starMult')+'</span><b class="mono">'+(star===1?'×1':star===2?'×1.8':'×3')+'</b></div></div><button class="closeBtn" id="sheetClose">'+T('close')+'</button>';
+ document.getElementById('sheetBox').innerHTML='<div style="display:flex;gap:14px;align-items:flex-start"><div>'+radarSVG(s,180)+'</div><div style="flex:1"><h3>'+bname(b)+' <span style="color:var(--gold);font-size:18px">'+'★'.repeat(star)+'</span></h3><div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0"><span class="el el-'+b.el+'">'+elN(b.el)+'</span><span class="pill" style="font-size:12px">'+trN(b.tribe)+'</span><span class="pill" style="font-size:12px">'+rarN(b.rar)+T('grade')+'</span><span class="pill jade" style="font-size:12px">'+glyph('jade',13)+b.cost+'</span></div><p class="one">'+bone(b)+'</p><p style="font-size:13px;color:var(--muted)">'+fmt(T('counters'),{a:elN(b.el),b:elN(COUNTER[b.el])})+'</p></div></div><div class="statGrid">'+AXES.map(function(a,i){return '<div><span>'+a+'</span><b class="mono">'+s[i]+'</b></div>';}).join('')+'<div><span>'+T('hpFull')+'</span><b class="mono">'+hpOf(s)+'</b></div><div><span>'+T('starMult')+'</span><b class="mono">'+(star===1?'×1':star===2?'×1.8':'×3')+'</b></div></div><button class="closeBtn" id="sheetClose">'+T('close')+'</button>';
  document.getElementById('sheet').classList.add('open');
  document.getElementById('sheetClose').onclick=function(){document.getElementById('sheet').classList.remove('open');};
 }
 document.getElementById('sheet').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
 document.getElementById('cardPop').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
-document.getElementById('refreshBtn').onclick=function(){if(state.jade<5){toast(T('refreshNo'));return;} state.jade-=5;rollShop();beep(520,.06);saveGame();render();};
+document.getElementById('refreshBtn').onclick=function(){if(state.jade<5){toast(T('refreshNo'),ic('jade',state.jade+'/5',18),true);return;} state.jade-=5;rollShop();beep(520,.06);saveGame();render();};
 document.querySelectorAll('#langs button').forEach(function(b){b.onclick=function(){lang=b.getAttribute('data-lang');try{localStorage.setItem('sd_lang',lang);}catch(e){} applyLang();render();beep(700,.05);};});
 /* ================= BATTLE (instant sim + CSS replay) ================= */
 function buildTeam(isEnemy){
@@ -570,8 +585,8 @@ function simulate(my,foe){
  var events=[],logs=[],t=350,turn=0,guard=0;
  var order=my.concat(foe).sort(function(a,b){return b.stats[2]-a.stats[2];});
  var syn=activeSynergy();
- if(syn.five)logs.push({t:60,html:T('synFiveLog'),cls:'elx'});
- if(syn.yao)logs.push({t:120,html:T('synYaoLog'),cls:'elx'});
+ if(syn.five)logs.push({t:60,say:T('synFiveLog'),html:ELS.map(function(e){return glyph(ELID[e],15,ELCOL[e]);}).join('')+ic('act-fight','+15',15),cls:'mine'});
+ if(syn.yao)logs.push({t:120,say:T('synYaoLog'),html:glyph('tribe-yokai',17)+ic('boot','+20%',15),cls:'mine'});
  while(my.some(function(f){return f.alive})&&foe.some(function(f){return f.alive})&&guard<200){
   guard++;
   var atk=order[turn%order.length];turn++;
@@ -587,7 +602,9 @@ function simulate(my,foe){
   var ko=false;
   if(tgt.hp<=0&&tgt.alive){tgt.alive=false;tgt.koT=t;ko=true;}
   events.push({t:t,atk:atk,tgt:tgt,dmg:dmg,crit:crit,counter:isCounter,ko:ko,pctAfter:Math.max(0,tgt.hp/tgt.max*100)});
-  logs.push({t:t,html:(atk.enemy?'🔴':'🟢')+' <b>'+atk.name+'</b> → '+tgt.name+': <b>'+dmg+'</b> '+T('dmgW')+(isCounter?' <span class="elx">'+T('counterT')+'</span>':'')+(crit?' <span class="crit">'+T('critT')+'</span>':'')+(ko?' <span class="kill">'+T('koT')+'</span>':''),cls:''});
+  /* who hits whom in icons; a side is also a side of the log (mine left, foe right), never colour alone */
+  logs.push({t:t,say:atk.name+' → '+tgt.name+': '+dmg+' '+T('dmgW')+(isCounter?' '+T('counterT'):'')+(crit?' '+T('critT'):'')+(ko?' '+T('koT'):''),
+   html:glyph(atk.b.id,20,ELCOL[atk.el])+(isCounter?'<span class="n">'+glyph(ELID[atk.el],13,ELCOL[atk.el])+'×1.3</span>':'')+(crit?ic('crit','×1.6',15,'crit'):'')+'→'+glyph(tgt.b.id,20,ELCOL[tgt.el])+'<span class="n">−'+dmg+'</span>'+(ko?'<span class="kill">'+glyph('hp-ko',16)+'</span>':''),cls:atk.enemy?'foe':'mine'});
   t+=250;
  }
  var win=foe.every(function(f){return !f.alive});
@@ -597,7 +614,8 @@ function simulate(my,foe){
 }
 var lastBattle=null,logEndTimer=null;
 function renderFighters(my,foe){
- function html(f){return '<div class="fighter '+(f.enemy?'enemy':'')+'" id="f-'+fighterKey(f)+'"><span class="statusTag">'+T('stun')+'</span><div style="display:flex;gap:7px;align-items:center"><span class="face idle" style="background:'+ELBG[f.el]+'">'+f.kanji+'</span><span style="min-width:0"><b>'+f.name+'</b> <span style="color:var(--gold);font-size:11px">'+'★'.repeat(f.star)+'</span><br><span class="el el-'+f.el+'" style="font-size:10px;padding:1px 6px">'+elN(f.el)+'</span> <span class="mono" style="font-size:12px">'+f.max+'/'+f.max+'</span></span></div><div class="bar"><i style="width:100%"></i></div><div class="fxLayer"></div></div>';}
+ function html(f){return '<div class="fighter '+(f.enemy?'enemy':'')+'" id="f-'+fighterKey(f)+'" role="img" aria-label="'+esc(f.name+' ★'+f.star+' · '+elN(f.el)+' · '+T('hp')+' '+f.max)+'">'+face(f.b,36,'idle')+stars(f.star,10)+'<div class="bar"><i style="width:100%"></i></div><span class="n hpN">'+glyph('hp-ok',12)+'<span class="mono"></span></span><div class="fxLayer"></div></div>';}
+ [['myTeam',my],['foeTeam',foe]].forEach(function(x){var el=document.getElementById(x[0]),cols=Math.ceil(x[1].length/3);el.style.setProperty('--cols',cols);el.className='team'+(cols>1?' dense':'');});
  document.getElementById('myTeam').innerHTML=my.map(html).join('');
  document.getElementById('foeTeam').innerHTML=foe.map(html).join('');
 }
@@ -611,43 +629,43 @@ function replayFX(scale){
  my.concat(foe).forEach(function(f){
   var key=fighterKey(f);
   var hits=sim.events.filter(function(e){return e.tgt===f;});
-  var stops='0%{width:100%}';
-  hits.forEach(function(e){stops+=(pct(e.t)+'%{width:'+e.pctAfter.toFixed(1)+'%}');});
-  stops+='100%{width:'+Math.max(0,f.hp/f.max*100).toFixed(1)+'%}';
+  var tone=function(p){return f.enemy?'':';background:var('+(p<30?'--danger':'--jade')+')';};
+  var stops='0%{width:100%'+tone(100)+'}';
+  hits.forEach(function(e){stops+=(pct(e.t)+'%{width:'+e.pctAfter.toFixed(1)+'%'+tone(e.pctAfter)+'}');});
+  stops+='100%{width:'+Math.max(0,f.hp/f.max*100).toFixed(1)+'%'+tone(f.hp/f.max*100)+'}';
   css+='@keyframes hp_'+key+'{'+stops+'}';
   var el=document.getElementById('f-'+key);if(!el)return;
   var bar=el.querySelector('.bar i');
   bar.style.animation='hp_'+key+' '+dur+'ms linear both';
-  if(f.hp/f.max<0.3)bar.classList.add('low');
   var fx=el.querySelector('.fxLayer');
   hits.forEach(function(e){
    var fl=document.createElement('span');fl.className='hitFx';fl.style.animationDelay=Math.round(e.t*scale)+'ms';fx.appendChild(fl);
-   var pm=document.createElement('span');pm.className='painFx';pm.textContent='💢';pm.style.animationDelay=Math.round(e.t*scale)+'ms';fx.appendChild(pm);
    var fxt=FXMAP[e.atk.b.id]||'splash';
    for(var k=0;k<5;k++){var pt=document.createElement('span');pt.className='ptFx fx-'+fxt;var ang=(Math.random()*1.6-0.8)+(e.atk.enemy?Math.PI:0),dd=20+Math.random()*26;pt.style.setProperty('--dx',Math.cos(ang)*dd+'px');pt.style.setProperty('--dy',Math.sin(ang)*dd*.7+'px');pt.style.animationDelay=Math.round(e.t*scale+k*32)+'ms';fx.appendChild(pt);}
-   var pp=document.createElement('span');pp.className='pop';pp.textContent=(e.crit?'バキッ!':e.counter?'ズドン!':e.dmg>120?'ドン!':'ポン!')+(e.ko?' '+T('koPop'):'');if(e.crit)pp.style.color='#e8c15a';else if(e.counter)pp.style.color='#4db8e8';pp.style.animationDelay=Math.round(e.t*scale)+'ms';fx.appendChild(pp);
+   var pp=document.createElement('span');pp.className='pop';pp.innerHTML=(e.crit?glyph('crit',18):e.counter?glyph(ELID[e.atk.el],16):'')+'−'+e.dmg+(e.ko?glyph('hp-ko',18,'#e85d4a'):'');if(e.crit)pp.style.color='#e8c15a';else if(e.counter)pp.style.color='#4db8e8';pp.style.animationDelay=Math.round(e.t*scale)+'ms';fx.appendChild(pp);
   });
   var atks=sim.events.filter(function(e){return e.atk===f;});
   if(atks.length){var mstops='0%{transform:translate(0,0) scale(1) rotate(0deg)}';var mt=MOTION[FXMOTION[FXMAP[f.b.id]||'splash']];atks.forEach(function(e){var dir=f.enemy?-1:1;var peak=mt.split('{d}').join(dir);mstops+=pct(e.t)+'%{transform:translate(0,0) scale(1) rotate(0deg)}'+Math.min(99.9,parseFloat(pct(e.t+95)))+'%{transform:'+peak+'}'+Math.min(99.95,parseFloat(pct(e.t+210)))+'%{transform:translate(0,0) scale(1) rotate(0deg)}';});mstops+='100%{transform:translate(0,0) scale(1) rotate(0deg)}';css+='@keyframes mv_'+key+'{'+mstops+'}';el.style.animation='mv_'+key+' '+dur+'ms linear both';}
   var face=el.querySelector('.face');
   if(!f.alive&&f.koT){face.style.animation='fallDown .55s ease-in '+Math.round(f.koT*scale)+'ms both';}
   else if((sim.win&&!f.enemy)||(!sim.win&&f.enemy)){face.style.animation='victBounce .55s ease-out '+dur+'ms 3';}
-  var num=el.querySelector('.mono');
-  num.textContent=Math.max(0,Math.round(f.hp))+'/'+f.max;
-  num.style.animation='numIn .3s ease '+dur+'ms both';
+  var numEl=el.querySelector('.mono');
+  numEl.textContent=num(Math.max(0,Math.round(f.hp)));
+  el.querySelector('.hpN').style.animation='numIn .3s ease '+dur+'ms both';
  });
  var stEl=document.getElementById('battleFx');stEl.textContent=css;
  var log=document.getElementById('battleLog');log.innerHTML='';
  sim.logs.forEach(function(l){
-  var d=document.createElement('div');d.className='logLine '+(l.cls||'');d.innerHTML=l.html;d.style.animationDelay=Math.round(l.t*scale)+'ms';log.appendChild(d);
+  var d=document.createElement('div');d.className='logLine '+(l.cls||'');d.setAttribute('role','img');say(d,l.html,l.say);d.style.animationDelay=Math.round(l.t*scale)+'ms';log.appendChild(d);
  });
  var res=document.getElementById('battleResult');
- res.textContent=sim.win?T('victory'):T('defeat');
- res.style.color=sim.win?'var(--jade)':'var(--danger)';
+ say(res,glyph(sim.win?'victory':'hp-ko',46),sim.win?T('victory'):T('defeat'));
+ res.style.color=sim.win?'#35c99e':'#e85d4a';
+ var tt=document.getElementById('battleTitle');tt.style.animation='none';void tt.offsetWidth;tt.style.animation='headOut .2s ease '+dur+'ms both';
  res.style.animation='none';void res.offsetWidth;
  res.style.animation='logIn .4s ease '+dur+'ms both';
  var cb=document.getElementById('closeBattle');
- cb.style.display='block';cb.style.animation='none';void cb.offsetWidth;
+ cb.style.display='flex';cb.style.animation='none';void cb.offsetWidth;
  cb.style.animation='logIn .35s ease '+(dur+60)+'ms both';
  clearTimeout(logEndTimer);logEndTimer=setTimeout(function(){log.scrollTop=log.scrollHeight;},dur+80); /* tracked: a stale timer from an earlier round must never scroll this round's log */
  if(roundLive)lockRoundEndIn(dur+120);
@@ -663,24 +681,23 @@ function startBattle(){
  state.battling=false;
  document.getElementById('battleOverlay').classList.add('open');
  lockEvent('roundStart');
- var title=document.getElementById('battleTitle');title.textContent=T('battleStart');title.style.color='var(--gold)';
- document.getElementById('battleResult').textContent='';
- var _taught=false;try{_taught=localStorage.getItem('sd_taught')==='1';}catch(e){} document.getElementById('battleHint').style.display=_taught?'none':'block';
+ var title=document.getElementById('battleTitle');say(title,glyph('act-fight',38),T('battleStart'));
+ document.getElementById('battleResult').innerHTML='';
  beep(520,.09);setTimeout(function(){beep(sim.win?880:200,.22,'triangle');},sim.duration);
  var log=document.getElementById('battleLog');
  var fin=document.createElement('div');
  replayFX(1);
- fin.className='logLine crit';fin.innerHTML=fmt(sim.win?T('winLog'):T('loseLog'),{r:reward});fin.style.animationDelay=sim.duration+'ms';
+ fin.className='logLine mine';fin.setAttribute('role','img');say(fin,glyph(sim.win?'victory':'hp-ko',18,sim.win?'#35c99e':'#e85d4a')+ic('jade','+'+reward,16),fmt(sim.win?T('winLog'):T('loseLog'),{r:reward}).replace(/[🏆💤◆]\s*/gu,''));fin.style.animationDelay=sim.duration+'ms';
  log.appendChild(fin);
  var clearedStage=sim.win?Math.min(state.stage-1,5):Math.min(state.stage,5);if(clearedStage<1)clearedStage=1;
  var cer=document.getElementById('ceremony');cer.innerHTML='';
- function chip(html,delay,gold){var c=document.createElement('span');c.className='cerChip'+(gold?' gold':'');c.innerHTML=html;c.style.animationDelay=delay+'ms';cer.appendChild(c);}
- if(sim.win){chip('🏆 '+T('clearW')+' · '+T('stageNames')[clearedStage-1],sim.duration);chip('✦ '+T('winW')+' +1',sim.duration+380);}
- chip('◆ '+T('jade')+' +'+reward,sim.duration+(sim.win?760:0),true);
+ function chip(html,label,delay,gold){var c=document.createElement('span');c.className='cerChip n'+(gold?' gold':'');c.setAttribute('role','img');say(c,html,label);c.style.animationDelay=delay+'ms';cer.appendChild(c);}
+ if(sim.win){chip(glyph('stage',18)+clearedStage+'/5',T('clearW')+' · '+T('stageNames')[clearedStage-1],sim.duration);chip(glyph('victory',20)+'+1',T('winW')+' +1',sim.duration+380);}
+ chip(glyph('jade',20)+'+'+reward,T('jade')+' +'+reward,sim.duration+(sim.win?760:0),true);
  render();
 }
 document.getElementById('fightBtn').onclick=startBattle;
-document.getElementById('speedBtn').onclick=function(){state.speed=state.speed===1?2:1;this.textContent=state.speed===2?T('slow'):T('speed');if(lastBattle&&document.getElementById('battleOverlay').classList.contains('open'))replayFX(state.speed===2?0.45:1);};
+document.getElementById('speedBtn').onclick=function(){state.speed=state.speed===1?2:1;speedLabel();if(lastBattle&&document.getElementById('battleOverlay').classList.contains('open'))replayFX(state.speed===2?0.45:1);};
 document.getElementById('closeBattle').onclick=function(){document.getElementById('battleOverlay').classList.remove('open');if(roundLive||isLocked())lockEvent('roundEnd');render();};
 
 /* ================= 鎖定 LOCK =================

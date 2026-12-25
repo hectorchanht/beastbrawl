@@ -12,47 +12,13 @@
  * Run at 390x844 and 360x740. Needs Chrome (CHROME env to override the path).
  */
 "use strict";
-const { spawn } = require("child_process"), http = require("http"), fs = require("fs"), path = require("path"), os = require("os");
-const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const fs = require("fs"), path = require("path");
+const { serve, tap, tapEl, sleep, withChrome } = require("./cdp.cjs");
 const args = process.argv.slice(2), shotDir = args.includes("--shots") ? args[args.indexOf("--shots") + 1] : null;
 let url = args.find(a => /^https?:/.test(a));
-const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0; const fail = m => { fails++; console.log("FAIL " + m); }, ok = m => console.log("ok   " + m);
 const check = (cond, m) => (cond ? ok : fail)(m);
 
-function serve() {
-  const root = path.join(__dirname, "..");
-  const types = { ".html": "text/html", ".js": "application/javascript", ".png": "image/png", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json" };
-  const srv = http.createServer((q, s) => {
-    const p = path.join(root, decodeURIComponent(q.url.split("?")[0]).replace(/^\/$/, "/index.html"));
-    if (!p.startsWith(root) || !fs.existsSync(p)) { s.writeHead(404); return s.end(); }
-    s.writeHead(200, { "content-type": types[path.extname(p)] || "application/octet-stream" }); fs.createReadStream(p).pipe(s);
-  });
-  return new Promise(r => srv.listen(0, "127.0.0.1", () => r(srv)));
-}
-
-async function cdp(port) {
-  let list; for (let i = 0; i < 50; i++) { try { list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); if (list.find(t => t.type === "page")) break; } catch (e) {} await sleep(200); }
-  const ws = new WebSocket(list.find(t => t.type === "page").webSocketDebuggerUrl);
-  await new Promise(r => ws.addEventListener("open", r, { once: true }));
-  let id = 0; const pend = new Map(), logs = [];
-  ws.addEventListener("message", ev => { const m = JSON.parse(ev.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } else if (m.method === "Runtime.exceptionThrown") logs.push("exception: " + m.params.exceptionDetails.text + " " + ((m.params.exceptionDetails.exception || {}).description || "")); });
-  const send = (method, params = {}) => new Promise((res, rej) => { const n = ++id; const tm = setTimeout(() => rej(new Error("timeout " + method)), 15000); pend.set(n, m => { clearTimeout(tm); m.error ? rej(new Error(method + ": " + m.error.message)) : res(m.result); }); ws.send(JSON.stringify({ id: n, method, params })); });
-  const ev = async expr => { const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(expr.slice(0, 60) + " -> " + (r.exceptionDetails.exception || {}).description); return r.result.value; };
-  return { send, ev, logs, close: () => ws.close() };
-}
-
-async function tap(c, x, y) {
-  await c.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-  await sleep(40);
-  await c.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await sleep(120);
-}
-async function tapEl(c, sel) {
-  const r = await c.ev(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return null;const b=e.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2}})()`);
-  if (!r) throw new Error("no element " + sel);
-  await tap(c, r.x, r.y);
-}
 async function drag(c, x, y0, y1) {
   await c.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: y0 }] });
   for (let i = 1; i <= 3; i++) await c.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y0 + (y1 - y0) * i / 3 }] });
@@ -106,7 +72,7 @@ async function run(c, base, vw, vh) {
   check(hasSel, `${tag}: (iv) difficulty selector on the start screen`);
   if (hasSel) {
     const seen = [];
-    for (let i = 0; i < 3 && (await c.ev("state.diff")) !== "hell"; i++) { await tapEl(c, "#diffBtn"); seen.push(await c.ev("document.getElementById('diffBtn').textContent")); }
+    for (let i = 0; i < 3 && (await c.ev("state.diff")) !== "hell"; i++) { await tapEl(c, "#diffBtn"); seen.push(await c.ev("document.getElementById('diffBtn').getAttribute('aria-label')")); }
     check(seen.some(t => /地獄/.test(t)), `${tag}: (iv) taps cycle to a tier named 地獄 (${seen.join(" | ")})`);
     const nH = await c.ev(NUMS);
     const ratio = (a, b) => a.map((v, i) => +(v / b[i]).toFixed(2));
@@ -191,21 +157,17 @@ async function run(c, base, vw, vh) {
   let srv = null;
   if (!url) { srv = await serve(); url = `http://127.0.0.1:${srv.address().port}/`; }
   if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bb-chrome-"));
-  const port = 9300 + Math.floor(Math.random() * 500);
-  const ch = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, "--no-first-run", "--no-default-browser-check", "--mute-audio", "about:blank"], { stdio: "ignore" });
-  let c;
   try {
-    c = await cdp(port);
-    await c.send("Page.enable"); await c.send("Runtime.enable");
-    // hermetic: the web-font stylesheet is render-blocking and off-box; the pins test game logic, not fonts
-    await c.send("Network.enable"); await c.send("Network.setBlockedURLs", { urls: ["*fonts.googleapis.com*", "*fonts.gstatic.com*"] });
-    console.log("target " + url);
-    await run(c, url, 390, 844);
-    c.logs.length = 0;
-    await run(c, url, 360, 740);
+    await withChrome(async c => {
+      // hermetic: the web-font stylesheet is render-blocking and off-box; the pins test game logic, not fonts
+      await c.send("Network.setBlockedURLs", { urls: ["*fonts.googleapis.com*", "*fonts.gstatic.com*"] });
+      console.log("target " + url);
+      await run(c, url, 390, 844);
+      c.logs.length = 0;
+      await run(c, url, 360, 740);
+    });
   } catch (e) { fail("harness: " + e.message); }
-  finally { if (c) c.close(); ch.kill(); if (srv) srv.close(); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }
+  finally { if (srv) srv.close(); }
   console.log(fails ? `\n${fails} FAILED` : "\nall pins hold");
   process.exit(fails ? 1 : 0);
 })();

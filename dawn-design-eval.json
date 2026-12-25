@@ -1,0 +1,21 @@
+{
+  "surfaces": [
+    {
+      "surface": "index.html",
+      "primaryAction": { "label": "Fight: start the auto-battle with the current formation", "selector": "#fightBtn" },
+      "automated": [
+        { "step": "give a new player two beasts already standing in the formation", "by": "starter save in index.html (loadGame fallback)" },
+        { "step": "choose targets, order turns and play the whole battle", "by": "simulate() + replayFX()" },
+        { "step": "point at the next useful tap", "by": "coachStep() + .coachGlow" },
+        { "step": "save progress after every change", "by": "saveGame() to localStorage" },
+        { "step": "lock the screen for the round and release it after", "by": "shared Dawn Focus Lock, roundStart / roundEnd" }
+      ],
+      "userEffort": [
+        "tap a bench beast, then a slot, to field it",
+        "tap a recruit card, then recruit, to spend jade",
+        "tap fight; tap the check to come back"
+      ],
+      "evaluated": "2026-12-25"
+    }
+  ]
+}
