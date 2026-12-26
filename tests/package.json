@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test:screen-first": "node screen-first.mjs",
+    "test:game-logic": "node game-logic.cjs",
     "test:favicon": "node favicon.test.mjs",
     "test:indexing": "node indexing.test.mjs",
     "test": "node indexing.test.mjs && node favicon.test.mjs"
