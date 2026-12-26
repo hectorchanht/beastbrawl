@@ -13,15 +13,20 @@ Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
 
 ## Icon law (canon conv-1771)
 
-Default surfaces (formation board + shop, toasts, battle, result) show **icon + number only**. Words live in `aria-label` and in the detail sheets: tap the synergy row for the guide, the foes for "next foes", a recruit card for its card, long-press a beast for its radar.
+Default surfaces (formation board + shop, toasts, battle, result) show **icon + number only**. Words live in `aria-label` and in the detail sheets: tap the synergy row for the guide, the foes for "next foes", a recruit card for its card, pick a beast and tap the "i" beside the bench (or long-press it) for its radar.
 
 - Shapes come only from the shared Dawn Glyph Lib (`dawnstudio.app/lib/dawn-glyph/v1`, `glyph(id, size)` in index.html). A missing shape is added to the lib first, never drawn here. If the lib is blocked, `glyph()` shows the word and logs an error.
 - Element = badge at the icon's top-left corner. Rarity = card frame (`data-rarity`: line style and colour). Currency = the jade ring, never a diamond. Price sits at the row end.
 - `say(el, html, label)` writes an icon and its words together; use it for anything new on the board.
 
+## Buttons (canon conv-676 / conv-677)
+
+One source: `.btn` in index.html, with the variants `primary`, `buy`, `round`, `wide`, `icon`, `danger`. A new button wears these and never paints itself. Board pieces (slot, bench chip, recruit tile, synergy row, foes, difficulty) are components of their own. Every hidden gesture has a visible control: the bench long-press has `#benchInfo`, a recruit card's long-press has the radar button on its card.
+
 ## Tests (seams that fail if broken)
 
     node tests/icon-law.cjs [url]       # icon law at 320x640 in zh / en / ja / ko; --shots <dir> saves every surface
+    node tests/buttons.cjs [url]        # one .btn source, visible edge, 44px, long-press twin; 320x640, dark + light
     node tests/focus-lock.cjs [url]     # default: local static server on this folder; pass https://beastbrawl.dawnstudio.app/ for live
 
 `tests/cdp.cjs` is the shared Chrome harness. `focus-lock.cjs`: headless Chrome over CDP at 390x844 and 360x740, zero npm deps. Pins GAME FOCUS LOCK (Hector 2026-11-21) and the difficulty doctrine:
