@@ -14,10 +14,38 @@ function serve(root = path.join(__dirname, "..")) {
   return new Promise(r => srv.listen(0, "127.0.0.1", () => r(srv)));
 }
 
-async function cdp(port) {
-  let list; for (let i = 0; i < 50; i++) { try { list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); if (list.find(t => t.type === "page")) break; } catch (e) {} await sleep(200); }
-  const ws = new WebSocket(list.find(t => t.type === "page").webSocketDebuggerUrl);
-  await new Promise(r => ws.addEventListener("open", r, { once: true }));
+/** Starts Chrome on a port Chrome picks itself (port 0; it writes the number to DevToolsActivePort in the profile) and
+ *  returns its page's debugger URL. Rejects with the reason when Chrome is missing, quits or takes over START_MS. */
+const START_MS = Number(process.env.CHROME_START_MS) || 60000;
+async function startChrome(dir) {
+  const ch = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-first-run", "--no-default-browser-check", "--mute-audio", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  let err = "", dead = "";
+  ch.stderr.on("data", d => { err = (err + d).slice(-600); });
+  const gone = new Promise(r => {
+    ch.on("error", e => { dead = `Chrome could not be started (${CHROME}): ${e.message}`; r(true); });
+    ch.on("close", (code, sig) => { dead = dead || `Chrome quit while starting (${sig || "exit " + code})`; r(true); });
+  });
+  const stop = async () => { for (const sig of ["SIGTERM", "SIGKILL"]) { ch.kill(sig); if (await Promise.race([gone, sleep(5000)])) return; } };
+  const page = async () => {
+    const [port, id] = fs.readFileSync(path.join(dir, "DevToolsActivePort"), "utf8").split("\n");
+    if (!id) return null; // half written
+    const list = await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(5000) })).json();
+    return list.find(t => t.type === "page");
+  };
+  for (const end = Date.now() + START_MS; ;) {
+    let p = null, why = "";
+    try { p = await page(); } catch (e) { why = e.code === "ENOENT" ? "" : e.message; }
+    if (p) return { url: p.webSocketDebuggerUrl, stop };
+    const late = Date.now() > end && `Chrome did not open its debugging port within ${START_MS / 1000} s${why && ": " + why}`;
+    const reason = dead || late;
+    if (reason) { await stop(); throw new Error(reason + (err.trim() && "\n" + err.trim())); }
+    await sleep(100);
+  }
+}
+
+async function cdp(url) {
+  const ws = new WebSocket(url);
+  await new Promise((r, j) => { ws.addEventListener("open", r, { once: true }); ws.addEventListener("error", () => j(new Error("cannot connect to Chrome at " + url)), { once: true }); });
   let id = 0; const pend = new Map(), logs = [];
   ws.addEventListener("message", ev => { const m = JSON.parse(ev.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } else if (m.method === "Runtime.exceptionThrown") logs.push("exception: " + m.params.exceptionDetails.text + " " + ((m.params.exceptionDetails.exception || {}).description || "")); });
   const send = (method, params = {}) => new Promise((res, rej) => { const n = ++id; const tm = setTimeout(() => rej(new Error("timeout " + method)), 15000); pend.set(n, m => { clearTimeout(tm); m.error ? rej(new Error(method + ": " + m.error.message)) : res(m.result); }); ws.send(JSON.stringify({ id: n, method, params })); });
@@ -39,14 +67,13 @@ async function tapEl(c, sel) {
 /** Runs fn(c) in a fresh Chrome profile; Chrome and the profile are gone afterwards, whatever fn does. */
 async function withChrome(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bb-chrome-"));
-  const port = 9300 + Math.floor(Math.random() * 2000);
-  const ch = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, "--no-first-run", "--no-default-browser-check", "--mute-audio", "about:blank"], { stdio: "ignore" });
-  let c;
+  let c, chrome;
   try {
-    c = await cdp(port);
+    chrome = await startChrome(dir);
+    c = await cdp(chrome.url);
     await c.send("Page.enable"); await c.send("Runtime.enable"); await c.send("Network.enable");
     return await fn(c);
-  } finally { if (c) c.close(); ch.kill(); await sleep(200); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }
+  } finally { if (c) c.close(); if (chrome) await chrome.stop(); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (e) {} }
 }
 
 module.exports = { serve, cdp, tap, tapEl, sleep, withChrome };

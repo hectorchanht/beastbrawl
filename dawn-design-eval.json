@@ -16,6 +16,16 @@
         "tap fight; tap the check to come back"
       ],
       "evaluated": "2026-12-25"
+    },
+    {
+      "surface": "404.html",
+      "primaryAction": { "label": "Go back to Beastbrawl", "selector": "#dawn-404 a[href='/']" },
+      "automated": [
+        { "step": "show this page for an address that is not on the site", "by": "Cloudflare Pages (404.html)" },
+        { "step": "draw the page in the visitor's language and offer the way back", "by": "shared dawnstudio.app/lib/dawn-404/v1/dawn-404.js" }
+      ],
+      "userEffort": ["tap the link home"],
+      "evaluated": "2026-12-27"
     }
   ]
 }

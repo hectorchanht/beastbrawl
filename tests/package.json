@@ -5,6 +5,7 @@
   "scripts": {
     "test:screen-first": "node screen-first.mjs",
     "test:favicon": "node favicon.test.mjs",
+    "test:chrome-start": "node cdp-start.cjs",
     "test:indexing": "node indexing.test.mjs",
     "test": "node indexing.test.mjs && node favicon.test.mjs"
   },
