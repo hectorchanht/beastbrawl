@@ -1,0 +1,17 @@
+# App icons: the files the manifest names exist, and a circle crop never cuts the claws.
+name: icons
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node tests/favicon.test.mjs
+      - run: node tests/icon-crop.test.mjs
