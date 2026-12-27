@@ -29,6 +29,7 @@ Baseline commit = 2026-11-30 線上網站的 byte-identical 快照。
 
     node tests/icon-law.cjs [url]       # 以 320x640 檢查 icon law，涵蓋 zh / en / ja / ko；--shots <dir> 儲存每個畫面
     node tests/buttons.cjs [url]        # 單一 .btn 來源、可見邊緣、44px、長按對應按鈕；320x640，深色 + 淺色
+    node tests/popups.cjs [url]         # 卡片與詳情頁按外面即關，拖曳跨邊不關；戰果畫面須按鍵才關；320x640
     node tests/focus-lock.cjs [url]     # 預設：以本資料夾啟動本機靜態伺服器；測試線上版本請傳入 https://beastbrawl.dawnstudio.app/
 
 `tests/cdp.cjs` 是共用的 Chrome harness。`focus-lock.cjs`：經 CDP 控制 headless Chrome，尺寸為 390x844 及 360x740，零 npm dependency。鎖定 GAME FOCUS LOCK（Hector 2026-11-21）及難度準則：

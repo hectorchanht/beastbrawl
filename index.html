@@ -265,7 +265,7 @@ button:focus-visible{outline:2.5px solid var(--jade);outline-offset:2px}
   </div>
 </div>
 
-<div class="overlay" id="battleOverlay">
+<div class="overlay" id="battleOverlay" data-must-answer="a round and its result end on the close button">
   <div class="arena">
     <div class="batHead"><div class="resultBig" id="battleTitle" role="img"></div><div class="resultBig" id="battleResult" role="img"></div></div>
     <div class="vsRow">
@@ -523,12 +523,11 @@ function applyCoach(){
 }
 function openCardPop(idx){
  var id=state.shop[idx];if(!id)return;var b=def(id);var s=b.stats;
- var pop=document.getElementById('cardPop');
  document.getElementById('popCard').innerHTML='<div style="display:flex;gap:8px;align-items:center">'+face(b,38,'idle','width:52px;height:52px')+'<span style="flex:1"><b style="font-size:19px">'+bname(b)+'</b> <span style="color:var(--gold)">★1</span><br><span class="el el-'+b.el+'">'+elN(b.el)+'</span> <span class="rar">'+rarN(b.rar)+' · '+trN(b.tribe)+'</span></span><span class="pill jade" style="font-size:14px">'+glyph('jade',15)+b.cost+'</span></div><div style="text-align:center;margin:6px 0">'+radarSVG(s,168)+'</div><p style="color:var(--muted);font-size:13px;line-height:1.55;margin:4px 0">'+bone(b)+'</p><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="pill">'+T('atk')+s[0]+'</span><span class="pill">'+T('def')+s[1]+'</span><span class="pill">'+T('spd')+s[2]+'</span><span class="pill">'+T('hp')+hpOf(s)+'</span><span class="pill">術'+s[4]+'</span><span class="pill">運'+s[5]+'</span></div><div style="display:flex;gap:7px;margin-top:10px"><button class="btn buy" id="popBuy">'+T('recruit')+' <span class="n" style="vertical-align:-3px">'+glyph('jade',16)+b.cost+'</span></button><button class="btn round" id="popDetail">'+T('radar')+'</button><button class="btn round" id="popClose" aria-label="'+T('close')+'">✕</button></div>';
- pop.classList.add('open');
- document.getElementById('popBuy').onclick=function(){pop.classList.remove('open');buy(idx);};
- document.getElementById('popDetail').onclick=function(){pop.classList.remove('open');showDetail(id,1);};
- document.getElementById('popClose').onclick=function(){pop.classList.remove('open');};
+ openPop('cardPop');
+ document.getElementById('popBuy').onclick=function(){closePop('cardPop');buy(idx);};
+ document.getElementById('popDetail').onclick=function(){closePop('cardPop');showDetail(id,1);};
+ document.getElementById('popClose').onclick=function(){closePop('cardPop');};
 }
 
 function confirmMerge(o){
@@ -544,10 +543,18 @@ function confirmMerge(o){
 }
 function rollShop(){state.shop=[];for(var i=0;i<4;i++)state.shop.push(BEASTS[Math.floor(Math.random()*BEASTS.length)].id);}
 function buy(idx){var id=state.shop[idx];var b=def(id);if(state.jade<b.cost){toast(fmt(T('noJade'),{r:winReward()}),ic('jade',state.jade+'/'+b.cost,18)+ic('victory','+'+winReward(),20),true);beep(180,.12);return;} state.jade-=b.cost;state.owned.push({uid:state.uid++,id:id,star:1});state.shop.splice(idx,1);state.recruited=true;try{localStorage.setItem('sd_taught','1');}catch(e){} toast(fmt(T('recruited'),{n:bname(b)}),face(b,24)+glyph('check',20));beep(740,.09);saveGame();render();}
+/* ---- popups (canon conv-679): #cardPop and #sheet open and close only through openPop / closePop. A press that starts and ends
+   on the shade closes them; a drag that crosses the box edge does not. #battleOverlay is not one: its button must be pressed. ---- */
+var POPUPS='#cardPop,#sheet',popFrom={},pressedOn=null;
+function openPop(id){var el=document.getElementById(id);if(!el.classList.contains('open'))popFrom[id]=document.activeElement;el.classList.add('open');}
+function closePop(id){document.getElementById(id).classList.remove('open');var from=popFrom[id];popFrom[id]=null;if(from&&from.isConnected)from.focus({preventScroll:true});}
+document.addEventListener('pointerdown',function(e){pressedOn=e.target;},true);
+document.addEventListener('click',function(e){ /* after a drag, click lands on the shared parent (the shade): ask where the press began and where it ended */
+ if(e.target.matches(POPUPS)&&pressedOn===e.target&&document.elementFromPoint(e.clientX,e.clientY)===e.target)closePop(e.target.id);});
 /* ---- detail sheets for what the board shows as icons only ---- */
 function openSheet(html){document.getElementById('sheetBox').innerHTML=html+'<button class="btn wide" id="sheetClose">'+T('close')+'</button>';
- var sh=document.getElementById('sheet');sh.classList.add('open');document.getElementById('sheetBox').scrollTop=0;
- document.getElementById('sheetClose').onclick=function(){sh.classList.remove('open');};}
+ openPop('sheet');document.getElementById('sheetBox').scrollTop=0;
+ document.getElementById('sheetClose').onclick=function(){closePop('sheet');};}
 function openGuide(){
  var r=T('rules'),els=ELS.map(function(e){return glyph(ELID[e],15,ELCOL[e]);});
  function li(g,t,cls){return '<li class="'+(cls||'')+'"><span class="g">'+g+'</span><span>'+t+'</span></li>';}
@@ -564,12 +571,8 @@ function openFoes(){
 document.getElementById('synBar').onclick=openGuide;
 document.getElementById('enemyStage').onclick=openFoes;
 function showDetail(id,star){var b=def(id);var s=scaled(b,star);
- document.getElementById('sheetBox').innerHTML='<div style="display:flex;gap:14px;align-items:flex-start"><div>'+radarSVG(s,180)+'</div><div style="flex:1"><h3>'+bname(b)+' <span style="color:var(--gold);font-size:18px">'+'★'.repeat(star)+'</span></h3><div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0"><span class="el el-'+b.el+'">'+elN(b.el)+'</span><span class="pill" style="font-size:12px">'+trN(b.tribe)+'</span><span class="pill" style="font-size:12px">'+rarN(b.rar)+T('grade')+'</span><span class="pill jade" style="font-size:12px">'+glyph('jade',13)+b.cost+'</span></div><p class="one">'+bone(b)+'</p><p style="font-size:13px;color:var(--muted)">'+fmt(T('counters'),{a:elN(b.el),b:elN(COUNTER[b.el])})+'</p></div></div><div class="statGrid">'+AXES.map(function(a,i){return '<div><span>'+a+'</span><b class="mono">'+s[i]+'</b></div>';}).join('')+'<div><span>'+T('hpFull')+'</span><b class="mono">'+hpOf(s)+'</b></div><div><span>'+T('starMult')+'</span><b class="mono">'+(star===1?'×1':star===2?'×1.8':'×3')+'</b></div></div><button class="btn wide" id="sheetClose">'+T('close')+'</button>';
- document.getElementById('sheet').classList.add('open');
- document.getElementById('sheetClose').onclick=function(){document.getElementById('sheet').classList.remove('open');};
+ openSheet('<div style="display:flex;gap:14px;align-items:flex-start"><div>'+radarSVG(s,180)+'</div><div style="flex:1"><h3>'+bname(b)+' <span style="color:var(--gold);font-size:18px">'+'★'.repeat(star)+'</span></h3><div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0"><span class="el el-'+b.el+'">'+elN(b.el)+'</span><span class="pill" style="font-size:12px">'+trN(b.tribe)+'</span><span class="pill" style="font-size:12px">'+rarN(b.rar)+T('grade')+'</span><span class="pill jade" style="font-size:12px">'+glyph('jade',13)+b.cost+'</span></div><p class="one">'+bone(b)+'</p><p style="font-size:13px;color:var(--muted)">'+fmt(T('counters'),{a:elN(b.el),b:elN(COUNTER[b.el])})+'</p></div></div><div class="statGrid">'+AXES.map(function(a,i){return '<div><span>'+a+'</span><b class="mono">'+s[i]+'</b></div>';}).join('')+'<div><span>'+T('hpFull')+'</span><b class="mono">'+hpOf(s)+'</b></div><div><span>'+T('starMult')+'</span><b class="mono">'+(star===1?'×1':star===2?'×1.8':'×3')+'</b></div></div>');
 }
-document.getElementById('sheet').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
-document.getElementById('cardPop').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
 document.getElementById('refreshBtn').onclick=function(){if(state.jade<5){toast(T('refreshNo'),ic('jade',state.jade+'/5',18),true);return;} state.jade-=5;rollShop();beep(520,.06);saveGame();render();};
 document.querySelectorAll('#langs button').forEach(function(b){b.onclick=function(){lang=b.getAttribute('data-lang');try{localStorage.setItem('sd_lang',lang);}catch(e){} applyLang();render();beep(700,.05);};});
 /* ================= BATTLE (instant sim + CSS replay) ================= */

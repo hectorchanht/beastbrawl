@@ -29,6 +29,7 @@ One source: `.btn` in index.html, with the variants `primary`, `buy`, `round`, `
 
     node tests/icon-law.cjs [url]       # icon law at 320x640 in zh / en / ja / ko; --shots <dir> saves every surface
     node tests/buttons.cjs [url]        # one .btn source, visible edge, 44px, long-press twin; 320x640, dark + light
+    node tests/popups.cjs [url]         # card and sheets close on an outside press, not on a drag; the result waits for its button; 320x640
     node tests/focus-lock.cjs [url]     # default: local static server on this folder; pass https://beastbrawl.dawnstudio.app/ for live
 
 `tests/cdp.cjs` is the shared Chrome harness. `focus-lock.cjs`: headless Chrome over CDP at 390x844 and 360x740, zero npm deps. Pins GAME FOCUS LOCK (Hector 2026-11-21) and the difficulty doctrine:
