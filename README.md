@@ -1,35 +1,37 @@
 # Beastbrawl
 
-**JadeFall series (玉降系列)** — Beastbrawl is one entry in the JadeFall series (series name first, game name after: `JadeFall 系列 — 獸鬥 Beastbrawl`). Shared canon, core monsters/elements, art bible and pixel-fx live at series level, not in this repo.
+**[繁體中文](README.md) | [English](README.en.md)**
 
-Live site files for https://beastbrawl.dawnstudio.app/ — this repo is the deploy source.
+**JadeFall series（玉降系列）**：Beastbrawl 是 JadeFall 系列之一（系列名在前，遊戲名在後：`JadeFall 系列 — 獸鬥 Beastbrawl`）。共用 canon、核心怪物／元素、art bible 及 pixel-fx 均存放於系列層級，不在本 repo。
 
-**Pipeline (since 2026-11-30, G1):** Cloudflare Pages is git-connected to this repo; every push to `main` auto-deploys. To ship a new build: export the artifact, write the files into the local dist mirror, then push with
+https://beastbrawl.dawnstudio.app/ 的線上網站檔案；本 repo 即 deploy 來源。
+
+**Pipeline（自 2026-11-30 起，G1）：** Cloudflare Pages 以 git 連接本 repo；每次 push 至 `main` 均自動 deploy。發佈新 build 的步驟：匯出 artifact，將檔案寫入本機 dist mirror，然後以下列指令 push：
 
     ~/workspace/venvs/deploy/bin/python ~/workspace/game-sites/gh-push-dist.py beastbrawl <dist-dir> "<message>"
 
-Do NOT direct-upload this project (pages-deploy-dir.py is rejected on git-connected projects).
-Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
+切勿對此項目使用 direct upload（pages-deploy-dir.py 在以 git 連接的項目上會被拒絕）。
+Baseline commit = 2026-11-30 線上網站的 byte-identical 快照。
 
-## Icon law (canon conv-1771)
+## Icon law（canon conv-1771）
 
-Default surfaces (formation board + shop, toasts, battle, result) show **icon + number only**. Words live in `aria-label` and in the detail sheets: tap the synergy row for the guide, the foes for "next foes", a recruit card for its card, pick a beast and tap the "i" beside the bench (or long-press it) for its radar.
+預設畫面（佈陣盤 + 商店、toast、戰鬥、結果）**只顯示 icon + 數字**。文字放在 `aria-label` 及詳情 sheet：點按 synergy 列可看指南，點按敵方可看「下一批敵人」，點按招募卡可看其卡片；選取一隻獸，再點按 bench 旁的「i」（或長按該獸），可看其 radar。
 
-- Shapes come only from the shared Dawn Glyph Lib (`dawnstudio.app/lib/dawn-glyph/v1`, `glyph(id, size)` in index.html). A missing shape is added to the lib first, never drawn here. If the lib is blocked, `glyph()` shows the word and logs an error.
-- Element = badge at the icon's top-left corner. Rarity = card frame (`data-rarity`: line style and colour). Currency = the jade ring, never a diamond. Price sits at the row end.
-- `say(el, html, label)` writes an icon and its words together; use it for anything new on the board.
+- 圖形只可來自共用的 Dawn Glyph Lib（`dawnstudio.app/lib/dawn-glyph/v1`，即 index.html 內的 `glyph(id, size)`）。欠缺的圖形須先加入 lib，切勿在此自行繪製。若 lib 被封鎖，`glyph()` 會顯示文字並記錄 error。
+- 元素 = icon 左上角的 badge。稀有度 = 卡框（`data-rarity`：線條樣式及顏色）。貨幣 = 玉環，絕不用鑽石。價格位於列尾。
+- `say(el, html, label)` 會同時寫入 icon 及其文字；盤面上任何新元素均須使用它。
 
-## Buttons (canon conv-676 / conv-677)
+## 按鈕（canon conv-676 / conv-677）
 
-One source: `.btn` in index.html, with the variants `primary`, `buy`, `round`, `wide`, `icon`, `danger`. A new button wears these and never paints itself. Board pieces (slot, bench chip, recruit tile, synergy row, foes, difficulty) are components of their own. Every hidden gesture has a visible control: the bench long-press has `#benchInfo`, a recruit card's long-press has the radar button on its card.
+單一來源：index.html 內的 `.btn`，變體為 `primary`、`buy`、`round`、`wide`、`icon`、`danger`。新按鈕須套用這些 class，切勿自行上色。盤面元件（slot、bench chip、招募 tile、synergy 列、敵方、難度）各自為獨立 component。每個隱藏手勢均有可見的對應控制項：bench 長按對應 `#benchInfo`，招募卡長按對應卡上的 radar 按鈕。
 
-## Tests (seams that fail if broken)
+## 測試（seam 一旦損壞即 fail）
 
-    node tests/icon-law.cjs [url]       # icon law at 320x640 in zh / en / ja / ko; --shots <dir> saves every surface
-    node tests/buttons.cjs [url]        # one .btn source, visible edge, 44px, long-press twin; 320x640, dark + light
-    node tests/focus-lock.cjs [url]     # default: local static server on this folder; pass https://beastbrawl.dawnstudio.app/ for live
+    node tests/icon-law.cjs [url]       # 以 320x640 檢查 icon law，涵蓋 zh / en / ja / ko；--shots <dir> 儲存每個畫面
+    node tests/buttons.cjs [url]        # 單一 .btn 來源、可見邊緣、44px、長按對應按鈕；320x640，深色 + 淺色
+    node tests/focus-lock.cjs [url]     # 預設：以本資料夾啟動本機靜態伺服器；測試線上版本請傳入 https://beastbrawl.dawnstudio.app/
 
-`tests/cdp.cjs` is the shared Chrome harness. `focus-lock.cjs`: headless Chrome over CDP at 390x844 and 360x740, zero npm deps. Pins GAME FOCUS LOCK (Hector 2026-11-21) and the difficulty doctrine:
-(i) top-corner lock toggle (>=44px hit, >=22px icon) whose icon swaps per tap; (ii) while locked nothing scrolls/shifts and nothing pops over the arena (control: unlocked, the log does scroll);
-(iii) a round start (FIGHT) locks; round end releases; (iv) 地獄 changes enemy 攻 x1.7, 氣血 x1.8, 速 x1.25 and win jade x1.5, on screen and in the sim, and persists.
-Difficulty numbers live in one table: `DIFFS` in index.html (凡境 / 凶境 / 地獄).
+`tests/cdp.cjs` 是共用的 Chrome harness。`focus-lock.cjs`：經 CDP 控制 headless Chrome，尺寸為 390x844 及 360x740，零 npm dependency。鎖定 GAME FOCUS LOCK（Hector 2026-11-21）及難度準則：
+(i) 頂角的鎖定 toggle（點擊範圍 >=44px，icon >=22px），每次點按均切換 icon；(ii) 鎖定期間，畫面不捲動、不位移，亦無任何元素彈出蓋住 arena（對照組：解鎖時 log 確實可捲動）；
+(iii) 回合開始（FIGHT）即鎖定，回合結束即解鎖；(iv) 地獄令敵方 攻 x1.7、氣血 x1.8、速 x1.25，勝利所得玉 x1.5，畫面與 sim 均生效，並會保存。
+難度數字集中於一個 table：index.html 內的 `DIFFS`（凡境 / 凶境 / 地獄）。
