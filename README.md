@@ -30,6 +30,8 @@ Baseline commit = 2026-11-30 線上網站的 byte-identical 快照。
     node tests/icon-law.cjs [url]       # 以 320x640 檢查 icon law，涵蓋 zh / en / ja / ko；--shots <dir> 儲存每個畫面
     node tests/buttons.cjs [url]        # 單一 .btn 來源、可見邊緣、44px、長按對應按鈕；320x640，深色 + 淺色
     node tests/popups.cjs [url]         # 卡片與詳情頁按外面即關，拖曳跨邊不關；戰果畫面須按鍵才關；320x640
+    node tests/game-logic.cjs           # 規則、經濟及存檔：價錢、合成、加成、戰鬥數值、獎勵、壞存檔；KNOWN 行 = 已知未修
+    node tests/player-path.cjs          # 按鈕接通規則：招募、佈陣、合成、開鬥、reload、語言；storage 或設定 lib 被封仍可玩
     node tests/focus-lock.cjs [url]     # 預設：以本資料夾啟動本機靜態伺服器；測試線上版本請傳入 https://beastbrawl.dawnstudio.app/
     node tests/cdp-start.cjs           # Chrome 起動：port 由 Chrome 自選，起動慢或失敗均報明原因；亦於 CI 執行
 

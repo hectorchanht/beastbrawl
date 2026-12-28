@@ -5,6 +5,7 @@
   "scripts": {
     "test:screen-first": "node screen-first.mjs",
     "test:game-logic": "node game-logic.cjs",
+    "test:player-path": "node player-path.cjs",
     "test:favicon": "node favicon.test.mjs",
     "test:chrome-start": "node cdp-start.cjs",
     "test:indexing": "node indexing.test.mjs",

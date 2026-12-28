@@ -30,6 +30,8 @@ One source: `.btn` in index.html, with the variants `primary`, `buy`, `round`, `
     node tests/icon-law.cjs [url]       # icon law at 320x640 in zh / en / ja / ko; --shots <dir> saves every surface
     node tests/buttons.cjs [url]        # one .btn source, visible edge, 44px, long-press twin; 320x640, dark + light
     node tests/popups.cjs [url]         # card and sheets close on an outside press, not on a drag; the result waits for its button; 320x640
+    node tests/game-logic.cjs           # rules, economy and save: prices, merge, bonuses, battle numbers, rewards, broken saves; a KNOWN line = open bug
+    node tests/player-path.cjs          # buttons wired to the rules: recruit, deploy, merge, fight, reload, language; still playable with storage or the settings lib blocked
     node tests/focus-lock.cjs [url]     # default: local static server on this folder; pass https://beastbrawl.dawnstudio.app/ for live
     node tests/cdp-start.cjs           # Chrome start-up: Chrome picks its port, a slow or failed start says why; also runs in CI
 
