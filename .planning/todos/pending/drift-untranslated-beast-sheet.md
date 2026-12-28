@@ -17,3 +17,5 @@ Three causes, all seen in a browser on the 陸吾 sheet:
 ## Done when
 
 A test opens the sheet of a 神獸 and a 凶獸 beast in en and ko and finds no Chinese character, and in ja finds 神獣 / 凶獣.
+
+`tests/presentation.cjs` (c) has that test as a `knownBug()`: once the fix is in, it fails until the line is made a `check()`.

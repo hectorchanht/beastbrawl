@@ -13,3 +13,5 @@ The stylesheet at `index.html:13` blocks the game script: held for 6 s, the boar
 ## Done when
 
 A test holds the font request for several seconds and the board still appears within about a second.
+
+`tests/presentation.cjs` (e) has that test as a `knownBug()`: once the fix is in, it fails until the line is made a `check()`.

@@ -46,11 +46,11 @@ async function startChrome(dir) {
 async function cdp(url) {
   const ws = new WebSocket(url);
   await new Promise((r, j) => { ws.addEventListener("open", r, { once: true }); ws.addEventListener("error", () => j(new Error("cannot connect to Chrome at " + url)), { once: true }); });
-  let id = 0; const pend = new Map(), logs = [];
-  ws.addEventListener("message", ev => { const m = JSON.parse(ev.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } else if (m.method === "Runtime.exceptionThrown") logs.push("exception: " + m.params.exceptionDetails.text + " " + ((m.params.exceptionDetails.exception || {}).description || "")); });
+  let id = 0; const pend = new Map(), logs = [], subs = {};
+  ws.addEventListener("message", ev => { const m = JSON.parse(ev.data); if (subs[m.method]) subs[m.method](m.params); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } else if (m.method === "Runtime.exceptionThrown") logs.push("exception: " + m.params.exceptionDetails.text + " " + ((m.params.exceptionDetails.exception || {}).description || "")); });
   const send = (method, params = {}) => new Promise((res, rej) => { const n = ++id; const tm = setTimeout(() => rej(new Error("timeout " + method)), 15000); pend.set(n, m => { clearTimeout(tm); m.error ? rej(new Error(method + ": " + m.error.message)) : res(m.result); }); ws.send(JSON.stringify({ id: n, method, params })); });
   const ev = async expr => { const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(expr.slice(0, 60) + " -> " + (r.exceptionDetails.exception || {}).description); return r.result.value; };
-  return { send, ev, logs, close: () => ws.close() };
+  return { send, ev, logs, on: (method, fn) => { subs[method] = fn; }, close: () => ws.close() };
 }
 
 async function tap(c, x, y) {
@@ -76,4 +76,14 @@ async function withChrome(fn) {
   } finally { if (c) c.close(); if (chrome) await chrome.stop(); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (e) {} }
 }
 
-module.exports = { serve, cdp, tap, tapEl, sleep, withChrome };
+/** Prints and counts results. A KNOWN line is an open bug with a todo: it does not fail the run; once fixed it fails, until it is made a check(). */
+function reporter() {
+  let fails = 0, open = 0;
+  const check = (cond, m) => { if (!cond) fails++; console.log((cond ? "ok   " : "FAIL ") + m); };
+  const eq = (got, want, m) => { const g = JSON.stringify(got), w = JSON.stringify(want); check(g === w, g === w ? m : `${m}: got ${g}, want ${w}`); };
+  const knownBug = (fixed, m) => { if (fixed) check(false, "FIXED, turn into check(): " + m); else { open++; console.log("KNOWN " + m); } };
+  const done = good => { console.log(`\n${fails ? fails + " FAILED" : good}${open ? `, ${open} known bug(s) open` : ""}`); process.exit(fails ? 1 : 0); };
+  return { check, eq, knownBug, done };
+}
+
+module.exports = { serve, cdp, tap, tapEl, sleep, withChrome, reporter };

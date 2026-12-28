@@ -13,3 +13,5 @@ Commit `ec022ba` (2026-12-26) pins save, economy, merge, team numbers and fight 
 ## Done when
 
 `git ls-tree origin/main tests/game-logic.cjs` prints the file, both READMEs and AGENTS.md list it, and `drift-ci-runs-all-tests` includes it.
+
+Closed 2026-12-28 by the second coverage pass. The CI part is carried by `drift-ci-runs-all-tests`.

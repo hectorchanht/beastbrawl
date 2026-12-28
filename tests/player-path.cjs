@@ -12,12 +12,9 @@
  */
 "use strict";
 const path = require("path");
-const { serve, sleep, withChrome } = require("./cdp.cjs");
+const { serve, sleep, withChrome, reporter } = require("./cdp.cjs");
 const args = process.argv.slice(2), root = args.includes("--root") ? path.resolve(args[args.indexOf("--root") + 1]) : undefined;
-let fails = 0, open = 0;
-const check = (cond, m) => { if (!cond) fails++; console.log((cond ? "ok   " : "FAIL ") + m); };
-const eq = (got, want, m) => { const g = JSON.stringify(got), w = JSON.stringify(want); check(g === w, g === w ? m : `${m}: got ${g}, want ${w}`); };
-const knownBug = (fixed, m) => { if (fixed) check(false, "FIXED, turn into check(): " + m); else { open++; console.log("KNOWN " + m); } };
+const { check, eq, knownBug, done } = reporter();
 const FONTS = ["*fonts.googleapis.com*", "*fonts.gstatic.com*"];
 const NOW = "[state.jade,state.stage,state.wins,state.owned.map(o=>o.id+o.star).join(' '),state.formation.map(u=>{const o=state.owned.find(x=>x.uid===u);return o?o.id:'-'}).join('')]";
 
@@ -88,6 +85,5 @@ async function run(c, url) {
   const srv = await serve(root), url = `http://127.0.0.1:${srv.address().port}/`;
   await withChrome(c => run(c, url)).catch(e => check(false, "harness: " + e.message));
   srv.close();
-  console.log(`\n${fails ? fails + " FAILED" : "player path holds"}${open ? `, ${open} known bug(s) open` : ""}`);
-  process.exit(fails ? 1 : 0);
+  done("player path holds");
 })();
