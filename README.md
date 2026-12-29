@@ -33,11 +33,13 @@ Baseline commit = 2026-11-30 線上網站的 byte-identical 快照。
     node tests/game-logic.cjs           # 規則、經濟及存檔：價錢、合成、加成、戰鬥數值、獎勵、壞存檔；KNOWN 行 = 已知未修
     node tests/player-path.cjs          # 按鈕接通規則：招募、佈陣、合成、開鬥、reload、語言；storage 或設定 lib 被封仍可玩
     node tests/presentation.cjs         # 重播、聲音、詳情頁語言、reduced motion、慢字型：所見所聞與規則一致；KNOWN 行 = 已知未修
+    node tests/feedback.cjs             # 教學光圈、獎勵顯示、拒絕提示、佈陣存檔、招募卡：遊戲所言屬實；KNOWN 行 = 已知未修
     node tests/screen-first.mjs         # 360x740 首個畫面：只有一個 ⚙、控制項不多於 22；語言及兌換碼於其內可用；測試線上版本用 --url <url>
     node tests/indexing.test.mjs        # canonical、robots、sitemap、社交預覽 tag 及 og.png
     node tests/focus-lock.cjs [url]     # 預設：以本資料夾啟動本機靜態伺服器；測試線上版本請傳入 https://beastbrawl.dawnstudio.app/
     node tests/cdp-start.cjs           # Chrome 起動：port 由 Chrome 自選，起動慢或失敗均報明原因；亦於 CI 執行
     node tests/series-name.test.mjs     # 系列名在前、遊戲名在後：title、og／twitter、manifest、README；亦於 CI 執行
+    node tests/publish-gate.test.mjs    # repo 內部檔案一律答 404，遊戲所需檔案照常送出；push 前離線可驗
 
 `tests/cdp.cjs` 是共用的 Chrome harness。`focus-lock.cjs`：經 CDP 控制 headless Chrome，尺寸為 390x844 及 360x740，零 npm dependency。鎖定 GAME FOCUS LOCK（Hector 2026-11-21）及難度準則：
 (i) 頂角的鎖定 toggle（點擊範圍 >=44px，icon >=22px），每次點按均切換 icon；(ii) 鎖定期間，畫面不捲動、不位移，亦無任何元素彈出蓋住 arena（對照組：解鎖時 log 確實可捲動）；

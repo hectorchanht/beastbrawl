@@ -33,11 +33,13 @@ One source: `.btn` in index.html, with the variants `primary`, `buy`, `round`, `
     node tests/game-logic.cjs           # rules, economy and save: prices, merge, bonuses, battle numbers, rewards, broken saves; a KNOWN line = open bug
     node tests/player-path.cjs          # buttons wired to the rules: recruit, deploy, merge, fight, reload, language; still playable with storage or the settings lib blocked
     node tests/presentation.cjs         # replay, sound, sheet language, reduced motion, slow fonts: what is seen and heard matches the rules; a KNOWN line = open bug
+    node tests/feedback.cjs             # coach glow, reward shown, refusals, saved board, shop deals: what the game says is true; a KNOWN line = open bug
     node tests/screen-first.mjs         # first screen at 360x740: one gear, no more than 22 controls; language and redeem code work inside it; --url <url> for live
     node tests/indexing.test.mjs        # canonical, robots, sitemap, social preview tags and og.png
     node tests/focus-lock.cjs [url]     # default: local static server on this folder; pass https://beastbrawl.dawnstudio.app/ for live
     node tests/cdp-start.cjs           # Chrome start-up: Chrome picks its port, a slow or failed start says why; also runs in CI
     node tests/series-name.test.mjs     # series name first, game name after: title, og/twitter, manifest, READMEs; also runs in CI
+    node tests/publish-gate.test.mjs    # repo-only files answer 404 and the game's own files are served; offline, before a push
 
 `tests/cdp.cjs` is the shared Chrome harness. `focus-lock.cjs`: headless Chrome over CDP at 390x844 and 360x740, zero npm deps. Pins GAME FOCUS LOCK (Hector 2026-11-21) and the difficulty doctrine:
 (i) top-corner lock toggle (>=44px hit, >=22px icon) whose icon swaps per tap; (ii) while locked nothing scrolls/shifts and nothing pops over the arena (control: unlocked, the log does scroll);
