@@ -97,6 +97,8 @@ async function numbers(c, url) {
   const foe = (stage, diff) => c.ev(`state.stage=${stage};state.diff='${diff}';(()=>{const f=buildTeam(true)[0];return [f.b.id,f.star,f.stats[0],f.max]})()`);
   eq(await foe(5, "norm"), ["tamamo", 2, 130, 1080], "(d) stage 5 foes: plain ★2 numbers");
   eq(await foe(7, "norm"), ["tamamo", 2, 182, 1510], "(d) stage 7: same foes, +20% per stage past 5");
+  eq([await foe(5, "fierce"), await c.ev("buildTeam(true)[0].stats[2]")], [["tamamo", 2, 169, 1460], 143], "(d) stage 5 fierce: attack ×1.3, hp ×1.35, speed ×1.1");
+  eq(await foe(7, "fierce"), ["tamamo", 2, 270, 2330], "(d) stage 7 fierce: +30% per stage on top");
   eq(await foe(7, "hell"), ["tamamo", 2, 420, 3690], "(d) stage 7 hell: +45% per stage on top of ×1.7 / ×1.8");
 }
 

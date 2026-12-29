@@ -32,6 +32,9 @@ One source: `.btn` in index.html, with the variants `primary`, `buy`, `round`, `
     node tests/popups.cjs [url]         # card and sheets close on an outside press, not on a drag; the result waits for its button; 320x640
     node tests/game-logic.cjs           # rules, economy and save: prices, merge, bonuses, battle numbers, rewards, broken saves; a KNOWN line = open bug
     node tests/player-path.cjs          # buttons wired to the rules: recruit, deploy, merge, fight, reload, language; still playable with storage or the settings lib blocked
+    node tests/presentation.cjs         # replay, sound, sheet language, reduced motion, slow fonts: what is seen and heard matches the rules; a KNOWN line = open bug
+    node tests/screen-first.mjs         # first screen at 360x740: one gear, no more than 22 controls; language and redeem code work inside it; --url <url> for live
+    node tests/indexing.test.mjs        # canonical, robots, sitemap, social preview tags and og.png
     node tests/focus-lock.cjs [url]     # default: local static server on this folder; pass https://beastbrawl.dawnstudio.app/ for live
     node tests/cdp-start.cjs           # Chrome start-up: Chrome picks its port, a slow or failed start says why; also runs in CI
     node tests/series-name.test.mjs     # series name first, game name after: title, og/twitter, manifest, READMEs; also runs in CI
