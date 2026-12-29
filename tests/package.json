@@ -9,7 +9,8 @@
     "test:favicon": "node favicon.test.mjs",
     "test:chrome-start": "node cdp-start.cjs",
     "test:indexing": "node indexing.test.mjs",
-    "test": "node indexing.test.mjs && node favicon.test.mjs"
+    "test:series-name": "node series-name.test.mjs",
+    "test": "node indexing.test.mjs && node favicon.test.mjs && node series-name.test.mjs"
   },
   "devDependencies": {
     "playwright": "^1.57.0"

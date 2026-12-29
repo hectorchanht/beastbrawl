@@ -2,7 +2,7 @@
 
 - Tests are plain Node scripts, no install: `node tests/icon-law.cjs`, `node tests/buttons.cjs`, `node tests/popups.cjs`,
   `node tests/focus-lock.cjs`, `node tests/cdp-start.cjs`,
-  `node tests/game-logic.cjs`, `node tests/player-path.cjs`. The README says what each one guards.
+  `node tests/game-logic.cjs`, `node tests/player-path.cjs`, `node tests/series-name.test.mjs`. The README says what each one guards.
 
 # Gotchas
 

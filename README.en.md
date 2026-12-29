@@ -34,6 +34,7 @@ One source: `.btn` in index.html, with the variants `primary`, `buy`, `round`, `
     node tests/player-path.cjs          # buttons wired to the rules: recruit, deploy, merge, fight, reload, language; still playable with storage or the settings lib blocked
     node tests/focus-lock.cjs [url]     # default: local static server on this folder; pass https://beastbrawl.dawnstudio.app/ for live
     node tests/cdp-start.cjs           # Chrome start-up: Chrome picks its port, a slow or failed start says why; also runs in CI
+    node tests/series-name.test.mjs     # series name first, game name after: title, og/twitter, manifest, READMEs; also runs in CI
 
 `tests/cdp.cjs` is the shared Chrome harness. `focus-lock.cjs`: headless Chrome over CDP at 390x844 and 360x740, zero npm deps. Pins GAME FOCUS LOCK (Hector 2026-11-21) and the difficulty doctrine:
 (i) top-corner lock toggle (>=44px hit, >=22px icon) whose icon swaps per tap; (ii) while locked nothing scrolls/shifts and nothing pops over the arena (control: unlocked, the log does scroll);
