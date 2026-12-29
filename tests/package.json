@@ -7,10 +7,12 @@
     "test:game-logic": "node game-logic.cjs",
     "test:player-path": "node player-path.cjs",
     "test:presentation": "node presentation.cjs",
+    "test:readouts": "node readouts.cjs",
+    "test:public-gate": "node public-gate.test.mjs",
     "test:favicon": "node favicon.test.mjs",
     "test:chrome-start": "node cdp-start.cjs",
     "test:indexing": "node indexing.test.mjs",
     "test:series-name": "node series-name.test.mjs",
-    "test": "node indexing.test.mjs && node favicon.test.mjs && node series-name.test.mjs"
+    "test": "node indexing.test.mjs && node favicon.test.mjs && node series-name.test.mjs && node public-gate.test.mjs"
   }
 }

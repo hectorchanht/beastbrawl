@@ -142,7 +142,8 @@ async function run(c, base, vw, vh) {
 
   // round end -> released; back to formation. Re-lock by hand first: the round end must still release it.
   const t1 = Date.now();
-  if (await c.ev("roundLive")) await tapEl(c, "#lockBtn");
+  // asked and pressed in one step: a real tap takes ~0.5 s, and one that lands after the round end locks the screen for good
+  await c.ev("if(roundLive&&!isLocked())document.getElementById('lockBtn').click()");
   let end; for (let i = 0; i < 240; i++) { await sleep(250); end = await c.ev(LOCKSTATE); if (end.state === "unlocked") break; }
   check(end.state === "unlocked", `${tag}: round end leaves the screen unlocked (${end.state}; gestures took ${t1 - roundT0} ms of a ${roundMs} ms round)`);
   // and a second round re-pins after a manual unlock
