@@ -10,11 +10,9 @@
  * A KNOWN line is an open bug with a todo (see reporter() in cdp.cjs).
  */
 "use strict";
-const path = require("path");
-const { serve, sleep, tapEl, withChrome, reporter } = require("./cdp.cjs");
-const args = process.argv.slice(2), root = args.includes("--root") ? path.resolve(args[args.indexOf("--root") + 1]) : undefined;
+const { serve, sleep, tapEl, withChrome, reporter, rootArg, FONTS } = require("./cdp.cjs");
+const root = rootArg();
 const { check, eq, knownBug, done } = reporter();
-const FONTS = ["*fonts.googleapis.com*", "*fonts.gstatic.com*"];
 const HOLD_MS = 4000;
 const READY = "!window.leaving&&typeof state==='object'&&document.querySelectorAll('#grid .slot').length===9";
 

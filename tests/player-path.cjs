@@ -11,11 +11,9 @@
  * A KNOWN line is an open bug with a todo: it does not fail the run. Once fixed it fails, until it is made a check().
  */
 "use strict";
-const path = require("path");
-const { serve, sleep, withChrome, reporter } = require("./cdp.cjs");
-const args = process.argv.slice(2), root = args.includes("--root") ? path.resolve(args[args.indexOf("--root") + 1]) : undefined;
+const { serve, sleep, withChrome, reporter, rootArg, FONTS } = require("./cdp.cjs");
+const root = rootArg();
 const { check, eq, knownBug, done } = reporter();
-const FONTS = ["*fonts.googleapis.com*", "*fonts.gstatic.com*"];
 const NOW = "[state.jade,state.stage,state.wins,state.owned.map(o=>o.id+o.star).join(' '),state.formation.map(u=>{const o=state.owned.find(x=>x.uid===u);return o?o.id:'-'}).join('')]";
 
 async function run(c, url) {

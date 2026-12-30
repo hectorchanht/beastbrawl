@@ -12,9 +12,8 @@
  * KNOWN lines are open product bugs: printed, not counted. When one is fixed it says so; move it to check() then.
  */
 "use strict";
-const path = require("path");
-const { serve, sleep, withChrome } = require("./cdp.cjs");
-const args = process.argv.slice(2), root = args.includes("--root") ? path.resolve(args[args.indexOf("--root") + 1]) : undefined;
+const { serve, sleep, withChrome, rootArg, FONTS } = require("./cdp.cjs");
+const root = rootArg();
 let fails = 0, known = 0;
 const check = (cond, m) => { if (!cond) fails++; console.log((cond ? "ok   " : "FAIL ") + m); };
 const eq = (got, want, m) => { const g = JSON.stringify(got), w = JSON.stringify(want); check(g === w, g === w ? m : `${m}: got ${g}, want ${w}`); };
@@ -159,7 +158,7 @@ async function board(c, url) {
   const srv = await serve(root), url = `http://127.0.0.1:${srv.address().port}/`;
   try {
     await withChrome(async c => {
-      await c.send("Network.setBlockedURLs", { urls: ["*fonts.googleapis.com*", "*fonts.gstatic.com*"] });
+      await c.send("Network.setBlockedURLs", { urls: FONTS });
       for (const part of [saves, economy, merge, numbers, rules, board]) await part(c, url).catch(e => check(false, `${part.name}: ${e.message}`));
       check(!c.logs.length, `no page errors ${c.logs.join(" | ")}`);
     });

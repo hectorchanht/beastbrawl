@@ -76,6 +76,11 @@ async function withChrome(fn) {
   } finally { if (c) c.close(); if (chrome) await chrome.stop(); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (e) {} }
 }
 
+/** The folder given with --root <dir> (another build to judge), or undefined = this one. */
+function rootArg(args = process.argv.slice(2)) { return args.includes("--root") ? path.resolve(args[args.indexOf("--root") + 1]) : undefined; }
+/** Requests to block so that no test waits for Google Fonts. */
+const FONTS = ["*fonts.googleapis.com*", "*fonts.gstatic.com*"];
+
 /** Prints and counts results. A KNOWN line is an open bug with a todo: it does not fail the run; once fixed it fails, until it is made a check(). */
 function reporter() {
   let fails = 0, open = 0;
@@ -86,4 +91,4 @@ function reporter() {
   return { check, eq, knownBug, done };
 }
 
-module.exports = { serve, cdp, tap, tapEl, sleep, withChrome, reporter };
+module.exports = { serve, cdp, tap, tapEl, sleep, withChrome, reporter, rootArg, FONTS };
