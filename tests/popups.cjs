@@ -10,7 +10,7 @@
  */
 "use strict";
 const fs = require("fs"), path = require("path");
-const { serve, tap, tapEl, sleep, withChrome } = require("./cdp.cjs");
+const { serve, tap, tapEl, sleep, withChrome, pastFirstFight } = require("./cdp.cjs");
 const args = process.argv.slice(2), opt = k => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
 const shots = opt("--shots");
 let url = args.find(a => /^https?:/.test(a)), fails = 0;
@@ -66,6 +66,7 @@ async function run(c) {
   let ready = false;
   for (let i = 0; i < 100 && !ready; i++) { await sleep(100); try { ready = await c.ev("document.readyState==='complete'&&typeof render==='function'&&!!document.querySelector('#grid .slot')&&!!document.querySelector('#lockBtn')"); } catch (e) {} }
   if (!ready) throw new Error("page never became ready");
+  await pastFirstFight(c);
   await popup(c, "recruit card", ".tile", "cardPop", "popCard", "#popClose");
   await popup(c, "guide sheet", "#synBar", "sheet", "sheetBox", "#sheetClose");
   await popup(c, "foes sheet", "#enemyStage", "sheet", "sheetBox", "#sheetClose");

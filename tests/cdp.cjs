@@ -78,6 +78,8 @@ async function withChrome(fn) {
 
 /** The folder given with --root <dir> (another build to judge), or undefined = this one. */
 function rootArg(args = process.argv.slice(2)) { return args.includes("--root") ? path.resolve(args[args.indexOf("--root") + 1]) : undefined; }
+/** A player past the first fight: the whole board is out (shop, synergy row). The first visit itself is first-fight.cjs. */
+const pastFirstFight = c => c.ev("state.fought=true;render();true");
 /** Requests to block so that no test waits for Google Fonts. */
 const FONTS = ["*fonts.googleapis.com*", "*fonts.gstatic.com*"];
 
@@ -91,4 +93,4 @@ function reporter() {
   return { check, eq, knownBug, done };
 }
 
-module.exports = { serve, cdp, tap, tapEl, sleep, withChrome, reporter, rootArg, FONTS };
+module.exports = { serve, cdp, tap, tapEl, sleep, withChrome, reporter, rootArg, pastFirstFight, FONTS };

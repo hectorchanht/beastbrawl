@@ -12,7 +12,7 @@
  */
 "use strict";
 const fs = require("fs"), path = require("path");
-const { serve, tap, tapEl, sleep, withChrome } = require("./cdp.cjs");
+const { serve, tap, tapEl, sleep, withChrome, pastFirstFight } = require("./cdp.cjs");
 const args = process.argv.slice(2), opt = k => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
 const shotDir = opt("--shots");
 let url = args.find(a => /^https?:/.test(a)), fails = 0;
@@ -47,6 +47,7 @@ async function open(c, base, lang, seed) {
   await c.ev(`localStorage.clear();localStorage.setItem('sd_lang',${JSON.stringify(lang)});${seed ? `localStorage.setItem('beastbrawl-diff-v1','hell');` : ""}true`);
   await c.send("Page.navigate", { url: base });
   await ready(c);
+  await pastFirstFight(c);
   if (seed) await c.ev(`(()=>{${seed};render();return true})()`);
 }
 async function ready(c) {

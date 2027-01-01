@@ -30,6 +30,7 @@ Baseline commit = 2026-11-30 線上網站的 byte-identical 快照。
     node tests/icon-law.cjs [url]       # 以 320x640 檢查 icon law，涵蓋 zh / en / ja / ko；--shots <dir> 儲存每個畫面
     node tests/buttons.cjs [url]        # 單一 .btn 來源、可見邊緣、44px、長按對應按鈕；320x640，深色 + 淺色
     node tests/popups.cjs [url]         # 卡片與詳情頁按外面即關，拖曳跨邊不關；戰果畫面須按鍵才關；320x640
+    node tests/first-fight.cjs [url]    # 首戰前只見難度、棋盤、後備席與開戰掣；首戰後招募與共鳴列返回；指南有五行相剋環；360x740
     node tests/game-logic.cjs           # 規則、經濟及存檔：價錢、合成、加成、戰鬥數值、獎勵、壞存檔；KNOWN 行 = 已知未修
     node tests/player-path.cjs          # 按鈕接通規則：招募、佈陣、合成、開鬥、reload、語言；storage 或設定 lib 被封仍可玩
     node tests/presentation.cjs         # 重播、聲音、詳情頁語言、reduced motion、慢字型：所見所聞與規則一致；KNOWN 行 = 已知未修

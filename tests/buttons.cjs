@@ -9,7 +9,7 @@
  */
 "use strict";
 const fs = require("fs"), path = require("path");
-const { serve, tapEl, sleep, withChrome } = require("./cdp.cjs");
+const { serve, tapEl, sleep, withChrome, pastFirstFight } = require("./cdp.cjs");
 const args = process.argv.slice(2), opt = k => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
 const shots = opt("--shots");
 let url = args.find(a => /^https?:/.test(a)), fails = 0;
@@ -52,6 +52,7 @@ async function run(c, scheme) {
   await c.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 2 });
   await c.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
   await open(c, url);
+  await pastFirstFight(c);
   await judge(c, scheme + " board", ["refreshBtn", "fightBtn"]);
   await tapEl(c, ".tile"); await judge(c, scheme + " card", ["popBuy", "popDetail", "popClose"]);
   await tapEl(c, "#popClose");
