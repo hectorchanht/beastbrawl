@@ -7,7 +7,7 @@
  *  (c) the shop and the synergy row do not appear after that fight, or a returning player loses them;
  *  (d) the guide does not show who beats whom as a ring of five, or the ring disagrees with the rules. */
 "use strict";
-const { serve, sleep, tapEl, withChrome, reporter, rootArg, FONTS } = require("./cdp.cjs");
+const { serve, loadBoard, tapEl, withChrome, reporter, rootArg, FONTS } = require("./cdp.cjs");
 const { check, eq, done } = reporter();
 const at = process.argv.indexOf("--url"), live = at > 0 ? process.argv[at + 1] : null;
 const SEEN = "['#grid','#bench','#diffBtn','#fightBtn','#synBar','#shop','#refreshBtn'].filter(q=>{const e=document.querySelector(q);return e&&e.getBoundingClientRect().height>0})";
@@ -16,11 +16,7 @@ async function run(c, url) {
   await c.send("Emulation.setDeviceMetricsOverride", { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
   await c.send("Emulation.setTouchEmulationEnabled", { enabled: true });
   await c.send("Network.setBlockedURLs", { urls: FONTS });
-  const load = async () => {
-    await c.ev("window.leaving=1"); await c.send("Page.navigate", { url });
-    for (let i = 0; i < 150; i++) { await sleep(100); try { if (await c.ev("!window.leaving&&document.readyState==='complete'&&document.querySelectorAll('#grid .slot').length===9")) return; } catch (e) { /* page is changing */ } }
-    throw new Error("page never became ready");
-  };
+  const load = () => loadBoard(c, url);
   await load(); await c.ev("localStorage.clear()"); await load();
   eq(await c.ev(SEEN), ["#grid", "#bench", "#diffBtn", "#fightBtn"], "(a) first visit: board, bench, difficulty and FIGHT only");
   const big = await c.ev("(()=>{const a=e=>{const r=e.getBoundingClientRect();return r.width*r.height},v=[...document.querySelectorAll('.btn')].filter(e=>a(e)>0).sort((x,y)=>a(y)-a(x));return v[0].id})()");

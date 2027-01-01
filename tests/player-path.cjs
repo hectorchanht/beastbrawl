@@ -11,19 +11,14 @@
  * A KNOWN line is an open bug with a todo: it does not fail the run. Once fixed it fails, until it is made a check().
  */
 "use strict";
-const { serve, sleep, withChrome, reporter, rootArg, FONTS } = require("./cdp.cjs");
+const { serve, sleep, loadBoard, withChrome, reporter, rootArg, FONTS } = require("./cdp.cjs");
 const root = rootArg();
 const { check, eq, knownBug, done } = reporter();
 const NOW = "[state.jade,state.stage,state.wins,state.owned.map(o=>o.id+o.star).join(' '),state.formation.map(u=>{const o=state.owned.find(x=>x.uid===u);return o?o.id:'-'}).join('')]";
 
 async function run(c, url) {
   const press = (sel, i = 0) => c.ev(`document.querySelectorAll(${JSON.stringify(sel)})[${i}].click()`);
-  const load = async () => {
-    await c.ev("window.leaving=1");
-    await c.send("Page.navigate", { url });
-    for (let i = 0; i < 150; i++) { await sleep(100); try { if (await c.ev("!window.leaving&&document.readyState==='complete'&&document.querySelectorAll('#grid .slot').length===9")) return; } catch (e) {} }
-    throw new Error("page never became ready");
-  };
+  const load = () => loadBoard(c, url);
   const fresh = async () => { await c.ev("localStorage.clear()"); await load(); };
   const recruit = async id => { await c.ev(`state.shop=['${id}'];render()`); await press("#shop .tile"); await press("#popBuy"); };
   await c.send("Emulation.setDeviceMetricsOverride", { width: 320, height: 640, deviceScaleFactor: 2, mobile: true });

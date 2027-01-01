@@ -78,6 +78,13 @@ async function withChrome(fn) {
 
 /** The folder given with --root <dir> (another build to judge), or undefined = this one. */
 function rootArg(args = process.argv.slice(2)) { return args.includes("--root") ? path.resolve(args[args.indexOf("--root") + 1]) : undefined; }
+/** Loads (or reloads) the game and waits until the new page has drawn its board. */
+async function loadBoard(c, url) {
+  await c.ev("window.leaving=1");
+  await c.send("Page.navigate", { url });
+  for (let i = 0; i < 150; i++) { await sleep(100); try { if (await c.ev("!window.leaving&&document.readyState==='complete'&&document.querySelectorAll('#grid .slot').length===9")) return; } catch (e) { /* page is changing */ } }
+  throw new Error("page never became ready");
+}
 /** A player past the first fight: the whole board is out (shop, synergy row). The first visit itself is first-fight.cjs. */
 const pastFirstFight = c => c.ev("state.fought=true;render();true");
 /** Requests to block so that no test waits for Google Fonts. */
@@ -93,4 +100,4 @@ function reporter() {
   return { check, eq, knownBug, done };
 }
 
-module.exports = { serve, cdp, tap, tapEl, sleep, withChrome, reporter, rootArg, pastFirstFight, FONTS };
+module.exports = { serve, cdp, tap, tapEl, sleep, withChrome, reporter, rootArg, loadBoard, pastFirstFight, FONTS };
