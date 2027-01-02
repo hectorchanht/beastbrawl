@@ -7,6 +7,7 @@
  *  (c) merge: exactly three alike become one star up, their slots empty, ★3 is the cap
  *  (d) team numbers: row bonuses, 3-element and 2-yokai synergy, star and stage scaling of the foes
  *  (e) fight rules: damage, counter, crit, speed order, front target first, the dead stay out, stalemate by hp
+ *  (g) starter pack: the card gives other numbers than it prints, gives without the tester unlock, or can be had twice
  *  (f) board taps: field, refuse a second copy of the same beast, take back; the coach's next step
  * Expected numbers are worked out by hand from the rule text, not read back from the game.
  * KNOWN lines are open product bugs: printed, not counted. When one is fixed it says so; move it to check() then.
@@ -19,14 +20,15 @@ const check = (cond, m) => { if (!cond) fails++; console.log((cond ? "ok   " : "
 const eq = (got, want, m) => { const g = JSON.stringify(got), w = JSON.stringify(want); check(g === w, g === w ? m : `${m}: got ${g}, want ${w}`); };
 const knownBug = (fixed, m) => { if (!fixed) known++; console.log((fixed ? "ok   FIXED, turn into check(): " : "KNOWN ") + m); };
 
-const SAVE = "shoudou-save-v1";
-const save = o => JSON.stringify({ v: 1, jade: 60, stage: 1, wins: 0, uid: 1, fought: false, recruited: false, owned: [], formation: Array(9).fill(null), ...o });
+const SAVE = "beastbrawl.save", OLD = "shoudou-save-v1";
+const old = o => JSON.stringify({ v: 1, ...fields(o) }), save = o => JSON.stringify({ v: 1, data: fields(o) });
+const fields = o => ({ jade: 60, stage: 1, wins: 0, uid: 1, fought: false, recruited: false, owned: [], formation: Array(9).fill(null), ...o });
 const SNAP = "({jade:state.jade,stage:state.stage,wins:state.wins,owned:state.owned.map(o=>o.id+o.star),field:state.formation.map(u=>{const o=state.owned.find(x=>x.uid===u);return o?o.id:null})})";
 const STARTER = { jade: 60, stage: 1, wins: 0, owned: ["kappa1", "neko1"], field: [null, "kappa", null, null, null, null, null, "neko", null] };
 
-async function boot(c, url, raw, diff) {
+async function boot(c, url, raw, diff, key = SAVE) {
   await c.send("Page.navigate", { url: url + "favicon-16.png" }); await sleep(150); // same origin, no game: nothing saves over the seed
-  await c.ev(`localStorage.clear();${raw == null ? "" : `localStorage.setItem('${SAVE}',${JSON.stringify(raw)});`}${diff ? `localStorage.setItem('beastbrawl-diff-v1','${diff}');` : ""}1`);
+  await c.ev(`localStorage.clear();${raw == null ? "" : `localStorage.setItem('${key}',${JSON.stringify(raw)});`}${diff ? `localStorage.setItem('beastbrawl-diff-v1','${diff}');` : ""}1`);
   await c.send("Page.navigate", { url });
   for (let i = 0; i < 60; i++) { await sleep(100); if (await c.ev("location.pathname==='/'&&document.readyState==='complete'&&typeof state==='object'&&!!document.querySelector('#shop .tile')")) return; }
   throw new Error("the board never rendered");
@@ -48,9 +50,19 @@ async function saves(c, url) {
   eq(await c.ev(SNAP), { jade: 60, stage: 1, wins: 0, owned: ["oni3", "neko1"], field: ["oni", ...Array(8).fill(null)] }, "(a) stars clamp to 1-3 and a slot pointing at nobody is emptied");
   eq(await c.ev("state.shop=['neko'];buy(0);new Set(state.owned.map(o=>o.uid)).size"), 3, "(a) ids stay unique even when the saved id counter is too low");
   const bad = {
-    "cut-off JSON": save({}).slice(0, 40), "null": "null", "another version": save({ v: 2 }), "negative jade": save({ jade: -1 }), "jade as text": save({ jade: "60" }),
+    "cut-off JSON": save({}).slice(0, 40), "null": "null", "negative jade": save({ jade: -1 }), "jade as text": save({ jade: "60" }),
     "stage 0": save({ stage: 0 }), "no wins": save({ wins: undefined }), "8 slots": save({ formation: Array(8).fill(null) }), "unknown beast": save({ owned: [{ uid: 1, id: "nobody", star: 1 }] }),
   };
+  // the save of the old build, then a newer old key this build cannot read
+  const seen = { jade: 88, stage: 3, wins: 2, uid: 5, owned: [{ uid: 4, id: "oni", star: 2 }], formation: [4, ...Array(8).fill(null)] }, moved = { jade: 88, stage: 3, wins: 2, owned: ["oni2"], field: ["oni", ...Array(8).fill(null)] };
+  await boot(c, url, old(seen), null, OLD); eq(await c.ev(SNAP), moved, "(a) the save of the old build moves over");
+  eq(await c.ev(`localStorage.getItem('${OLD}')`), old(seen), "(a) the old key is unchanged");
+  await c.ev("state.jade=90;saveGame()"); await c.send("Page.reload"); await sleep(1200);
+  eq(await c.ev(SNAP), { ...moved, jade: 90 }, "(a) a reload keeps the newer save, not the old one");
+  await boot(c, url, JSON.stringify({ v: 2, jade: 999 }), null, OLD); await sleep(100);
+  eq([await c.ev(SNAP), await c.ev(`localStorage.getItem('${OLD}').includes('999')&&/由頭開始/.test(document.getElementById('toast').textContent)`)], [STARTER, true], "(a) an old save this build cannot read: starter team, file kept, said out loud");
+  await boot(c, url, save(seen)); await c.ev("saveGame();saveGame()"); await c.ev(`localStorage.setItem('${SAVE}','{broken');window.leaving=1`); await c.send("Page.reload"); await sleep(1200);
+  eq([await c.ev(SNAP), await c.ev("/備份/.test(document.getElementById('toast').textContent)")], [moved, true], "(a) a damaged save comes back from its backup, said out loud");
   for (const [name, raw] of Object.entries(bad)) { await boot(c, url, raw); eq(await c.ev(SNAP), STARTER, `(a) damaged save (${name}): starter team, playable`); }
   await boot(c, url, null, "nightmare");
   eq(await c.ev("state.diff"), "norm", "(a) an unknown saved difficulty falls back to normal");
@@ -65,10 +77,29 @@ async function economy(c, url) {
   eq(await roll(4), [4, 1], "(b) refresh with 4 jade is refused");
   eq(await roll(5), [0, 4], "(b) refresh costs 5 and deals 4 cards");
   eq(await c.ev("[[1,'norm'],[5,'norm'],[9,'norm'],[2,'fierce'],[5,'hell']].map(([s,d])=>{state.stage=s;state.diff=d;return winReward()})"), [40, 80, 80, 63, 120], "(b) win jade by stage and difficulty, capped at stage 5");
-  const fight = (list, set) => c.ev(`${team(list)};${set};startBattle();({win:lastBattle.sim.win,jade:state.jade,stage:state.stage,wins:state.wins,saved:JSON.parse(localStorage.getItem('${SAVE}')).jade})`);
+  const fight = (list, set) => c.ev(`${team(list)};${set};startBattle();({win:lastBattle.sim.win,jade:state.jade,stage:state.stage,wins:state.wins,saved:JSON.parse(localStorage.getItem('${SAVE}')).data.jade})`);
   eq(await fight([["kirin", 3, 0], ["seiryu", 3, 1]], "state.diff='norm';state.jade=10;state.stage=1;state.wins=0"), { win: true, jade: 50, stage: 2, wins: 1, saved: 50 }, "(b) a win pays 40, moves one stage on, and is saved at once");
   eq(await fight([["neko", 1, 0]], "state.diff='hell';state.jade=10;state.stage=9;state.wins=4"), { win: false, jade: 18, stage: 9, wins: 4, saved: 18 }, "(b) a loss pays 8 and keeps the stage");
   eq(await c.ev(`${team([["neko", 1, null]])};state.jade=10;startBattle();[document.getElementById('fightBtn').disabled,state.jade]`), [true, 10], "(b) nobody fielded: FIGHT is off and pays nothing");
+}
+
+/** The starter pack (canon STARTER PACK STANDARD): printed = given, once, only with the tester unlock while payment is closed. */
+async function pack(c, url) {
+  await c.send("Emulation.setDeviceMetricsOverride", { width: 320, height: 640, deviceScaleFactor: 2, mobile: true });
+  const wallet = "[state.jade,state.rerolls,state.owned.map(o=>o.id+o.star).join(' ')]", btn = "document.querySelector('#dgsSheet #dawnPack button')", press = `${btn}.click()`;
+  await boot(c, url, null); await sleep(1000);
+  eq(await c.ev(`!!${btn}`), false, "(g) no card before the first fight and recruit");
+  await boot(c, url, save({ fought: true, recruited: true, jade: 7, uid: 2, owned: [{ uid: 1, id: "oni", star: 1 }] })); await c.ev("document.getElementById('dgsGear').click()"); await sleep(1000);
+  eq(await c.ev("[...document.querySelectorAll('#dawnPack li')].map(l=>l.textContent)"), ["玉×250", "陸吾 ★1×1", "免費刷新×10"], "(g) the card prints its three items");
+  eq(await c.ev(`(()=>{const b=${btn}.getBoundingClientRect(),s=document.getElementById('dgsSheet');return [b.height>=44,s.scrollWidth<=s.clientWidth]})()`), [true, true], "(g) the card fits 320px with a 44px button");
+  eq(await c.ev(`${press};[${wallet},/付款未開通/.test(document.querySelector('#dawnPack [role=status]').textContent)]`), [[7, 0, "oni1"], true], "(g) no unlock: nothing given, and the card says so");
+  await c.ev("localStorage.setItem('dawn-tester-unlock','1')");
+  eq(await c.ev(`${press};[${wallet},!!${btn}]`), [[257, 10, "oni1 luwu1"], false], "(g) unlocked: exactly the printed items, and the card is gone");
+  eq(await c.ev("document.getElementById('refreshBtn').click();[state.jade,state.rerolls,document.getElementById('refreshBtn').textContent]"), [257, 9, "×9"], "(g) a free refresh costs no jade and counts down on the button");
+  await c.send("Page.reload"); await sleep(2000);
+  eq(await c.ev(`[${wallet},state.pack,!!${btn}]`), [[257, 9, "oni1 luwu1"], true, false], "(g) after a reload: kept, not for sale again");
+  await boot(c, url, save({ fought: true, recruited: true })); await sleep(900);
+  eq(await c.ev(`window.dawnTesterUnlocked=()=>true;Storage.prototype.setItem=()=>{throw new Error('full')};${press};[state.pack,state.rerolls,state.jade]`), [false, 0, 60], "(g) a pack that cannot be saved is not given");
 }
 
 async function merge(c, url) {
@@ -159,7 +190,7 @@ async function board(c, url) {
   try {
     await withChrome(async c => {
       await c.send("Network.setBlockedURLs", { urls: FONTS });
-      for (const part of [saves, economy, merge, numbers, rules, board]) await part(c, url).catch(e => check(false, `${part.name}: ${e.message}`));
+      for (const part of [saves, economy, pack, merge, numbers, rules, board]) await part(c, url).catch(e => check(false, `${part.name}: ${e.message}`));
       check(!c.logs.length, `no page errors ${c.logs.join(" | ")}`);
     });
   } catch (e) { check(false, "harness: " + e.message); }

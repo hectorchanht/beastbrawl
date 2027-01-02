@@ -44,3 +44,7 @@ One source: `.btn` in index.html, with the variants `primary`, `buy`, `round`, `
 (i) top-corner lock toggle (>=44px hit, >=22px icon) whose icon swaps per tap; (ii) while locked nothing scrolls/shifts and nothing pops over the arena (control: unlocked, the log does scroll);
 (iii) a round start (FIGHT) locks; round end releases; (iv) 地獄 changes enemy 攻 x1.7, 氣血 x1.8, 速 x1.25 and win jade x1.5, on screen and in the sim, and persists.
 Difficulty numbers live in one table: `DIFFS` in index.html (凡境 / 凶境 / 地獄).
+
+## Save and starter pack
+
+Progress is kept in `beastbrawl.save` (shared Dawn Save, plus `.bak` and `.corrupt`); the old key `shoudou-save-v1` is read once and never changed. The starter pack is the shared Dawn Pack, in the ⚙ sheet after the first fight and recruit. `tests/game-logic.cjs` (a) and (g) pin it: old progress kept, a damaged save recovered, printed = given, sold once.

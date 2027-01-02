@@ -44,3 +44,7 @@ Baseline commit = 2026-11-30 線上網站的 byte-identical 快照。
 (i) 頂角的鎖定 toggle（點擊範圍 >=44px，icon >=22px），每次點按均切換 icon；(ii) 鎖定期間，畫面不捲動、不位移，亦無任何元素彈出蓋住 arena（對照組：解鎖時 log 確實可捲動）；
 (iii) 回合開始（FIGHT）即鎖定，回合結束即解鎖；(iv) 地獄令敵方 攻 x1.7、氣血 x1.8、速 x1.25，勝利所得玉 x1.5，畫面與 sim 均生效，並會保存。
 難度數字集中於一個 table：index.html 內的 `DIFFS`（凡境 / 凶境 / 地獄）。
+
+## 存檔與新手禮包
+
+進度存於 `beastbrawl.save`（共用 Dawn Save，另有 `.bak` 及 `.corrupt`）；舊鍵 `shoudou-save-v1` 只讀一次，不改動。新手禮包用共用 Dawn Pack，位於 ⚙，首戰及首次招募後出現。`tests/game-logic.cjs` (a) 及 (g) 守住：舊進度保留、壞檔有備份、印出等於實發、只可買一次。
