@@ -694,6 +694,7 @@ function replayFX(scale){
  sim.logs.forEach(function(l){
   var d=document.createElement('div');d.className='logLine '+(l.cls||'');d.setAttribute('role','img');say(d,l.html,l.say);d.style.animationDelay=Math.round(l.t*scale)+'ms';log.appendChild(d);
  });
+ settlement(dur);
  var res=document.getElementById('battleResult');
  say(res,glyph(sim.win?'victory':'hp-ko',46),sim.win?T('victory'):T('defeat'));
  res.style.color=sim.win?'#35c99e':'#e85d4a';
@@ -706,13 +707,33 @@ function replayFX(scale){
  clearTimeout(logEndTimer);logEndTimer=setTimeout(function(){log.scrollTop=log.scrollHeight;},dur+80); /* tracked: a stale timer from an earlier round must never scroll this round's log */
  if(roundLive)lockRoundEndIn(dur+120);
 }
+/* settlement (Fleet-Mode-Specs §3): what startBattle already paid, counted out once the fight is over at this speed; a tap finishes it */
+var settleAt=0;
+function settlement(dur){
+ var b=lastBattle,win=b.sim.win,cer=document.getElementById('ceremony'),log=document.getElementById('battleLog'),fin=document.createElement('div');
+ fin.className='logLine mine';fin.setAttribute('role','img');say(fin,glyph(win?'victory':'hp-ko',18,win?'#35c99e':'#e85d4a')+ic('jade','+'+b.reward,16),fmt(win?T('winLog'):T('loseLog'),{r:b.reward}).replace(/[🏆💤◆]\s*/gu,''));fin.style.animationDelay=dur+'ms';
+ log.appendChild(fin);
+ cer.innerHTML='';
+ function chip(html,label,delay,gold){var c=document.createElement('span');c.className='cerChip n'+(gold?' gold':'');c.setAttribute('role','img');say(c,html,label);c.style.animationDelay=delay+'ms';cer.appendChild(c);}
+ if(win){chip(glyph('stage',18)+b.stage+'/5',T('clearW')+' · '+T('stageNames')[b.stage-1],dur);chip(glyph('victory',20)+'+1',T('winW')+' +1',dur+380);}
+ else{ /* who is left standing, and the element that beats it */
+  var f=b.foe.slice().sort(function(x,y){return y.hp-x.hp;})[0],by=Object.keys(COUNTER).filter(function(k){return COUNTER[k]===f.el;})[0];
+  chip(glyph(ELID[by],20,ELCOL[by])+'×1.3→'+glyph(f.b.id,22,ELCOL[f.el]),elN(by)+' → '+f.name+' · '+T('counterT'),dur);
+ }
+ chip(glyph('jade',20)+'+'+b.reward,T('jade')+' +'+b.reward,dur+(win?760:380),true);
+ settleAt=performance.now()+dur;
+}
+function finishSettlement(){
+ if(performance.now()<settleAt)return; /* still fighting: the speed button is for that */
+ document.getElementById('battleOverlay').getAnimations({subtree:true}).forEach(function(a){if(a.effect.getComputedTiming().iterations!==Infinity)a.finish();});
+}
 function startBattle(){
  var my=buildTeam(false),foe=buildTeam(true);if(!my.length)return;
  var sim=simulate(my,foe);state.fought=true;
- lastBattle={my:my,foe:foe,sim:sim};
  var reward=sim.win?winReward():8;
  state.jade+=reward;
  if(sim.win){state.wins++;state.stage++;}
+ lastBattle={my:my,foe:foe,sim:sim,reward:reward,stage:Math.max(1,Math.min(sim.win?state.stage-1:state.stage,5))};
  saveGame();
  state.battling=false;
  document.getElementById('battleOverlay').classList.add('open');
@@ -721,18 +742,12 @@ function startBattle(){
  document.getElementById('battleResult').innerHTML='';
  beep(520,.09);setTimeout(function(){beep(sim.win?880:200,.22,'triangle');},sim.duration);
  var log=document.getElementById('battleLog');
- var fin=document.createElement('div');
  replayFX(1);
- fin.className='logLine mine';fin.setAttribute('role','img');say(fin,glyph(sim.win?'victory':'hp-ko',18,sim.win?'#35c99e':'#e85d4a')+ic('jade','+'+reward,16),fmt(sim.win?T('winLog'):T('loseLog'),{r:reward}).replace(/[🏆💤◆]\s*/gu,''));fin.style.animationDelay=sim.duration+'ms';
- log.appendChild(fin);
- var clearedStage=sim.win?Math.min(state.stage-1,5):Math.min(state.stage,5);if(clearedStage<1)clearedStage=1;
- var cer=document.getElementById('ceremony');cer.innerHTML='';
- function chip(html,label,delay,gold){var c=document.createElement('span');c.className='cerChip n'+(gold?' gold':'');c.setAttribute('role','img');say(c,html,label);c.style.animationDelay=delay+'ms';cer.appendChild(c);}
- if(sim.win){chip(glyph('stage',18)+clearedStage+'/5',T('clearW')+' · '+T('stageNames')[clearedStage-1],sim.duration);chip(glyph('victory',20)+'+1',T('winW')+' +1',sim.duration+380);}
- chip(glyph('jade',20)+'+'+reward,T('jade')+' +'+reward,sim.duration+(sim.win?760:0),true);
  render();
 }
 document.getElementById('fightBtn').onclick=startBattle;
+document.querySelector('#battleOverlay .arena').onclick=finishSettlement;
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&document.getElementById('battleOverlay').classList.contains('open'))finishSettlement();});
 document.getElementById('speedBtn').onclick=function(){state.speed=state.speed===1?2:1;speedLabel();if(lastBattle&&document.getElementById('battleOverlay').classList.contains('open'))replayFX(state.speed===2?0.45:1);};
 document.getElementById('closeBattle').onclick=function(){document.getElementById('battleOverlay').classList.remove('open');if(roundLive||isLocked())lockEvent('roundEnd');render();};
 

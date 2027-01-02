@@ -7,6 +7,8 @@
  *  (c) sheets: a card, beast, guide or foe sheet shows words of another language;
  *  (d) reduced motion: the board keeps moving, or the battle hides its result;
  *  (e) fonts: the board does not start when the Google Fonts request fails.
+ *  (f) settlement: a number shown is not the one paid, it comes late at double speed or takes over 3 s, a tap does not finish it or pays
+ *      again, a reload pays again, or a loss does not name the foe left and the element that beats it.
  * A KNOWN line is an open bug with a todo (see reporter() in cdp.cjs).
  */
 "use strict";
@@ -49,6 +51,32 @@ async function replay(c, url) {
   const want = foeDown => ({ bad: [], foeDown, hits: true, said: true, seen: "1", close: "1", logged: 0 });
   eq(await watch([["seiryu", 3, 0], ["kirin", 3, 4]]), want(true), "(a) a won fight: bars, numbers, log and result match the hits");
   eq(await watch([["neko", 1, 0], ["kappa", 1, 4]]), want(false), "(a) a lost fight: bars, numbers, log and result match the hits");
+}
+
+async function settle(c, url) {
+  await load(c, url);
+  const fight = (team, fast) => c.ev(`(()=>{document.getElementById('closeBattle').click();state.speed=1;
+    state.owned=[];state.formation=Array(9).fill(null);state.uid=1;state.stage=3;
+    ${JSON.stringify(team)}.forEach(([id,star,slot])=>{const uid=state.uid++;state.owned.push({uid,id,star});state.formation[slot]=uid;});
+    const was=state.jade;startBattle();if(${!!fast})document.getElementById('speedBtn').click();
+    const end=a=>{const t=a.effect.getComputedTiming();return t.iterations===Infinity?0:t.endTime},chips=[...document.querySelectorAll('.cerChip')];
+    const scale=${fast ? 0.45 : 1},over=lastBattle.sim.duration*scale;
+    return {paid:state.jade-was,shown:chips.map(x=>x.getAttribute('aria-label')),last:Math.max(...chips.flatMap(x=>x.getAnimations().map(end)))-over,log:document.querySelector('#battleLog .logLine:last-child').textContent}})()`);
+  const WIN = [["seiryu", 3, 0], ["kirin", 3, 4]], LOSE = [["neko", 1, 0], ["kappa", 1, 4]];
+  for (const [team, fast, n] of [[WIN, false, 3], [WIN, true, 3], [LOSE, false, 2], [LOSE, true, 2]]) {
+    const r = await fight(team, fast), name = `${team === WIN ? "won" : "lost"}${fast ? " at double speed" : ""}`;
+    check(r.shown.length === n && r.shown.at(-1).endsWith("+" + r.paid) && r.log.includes("+" + r.paid), `(f) ${name}: the last number is the jade paid (${r.paid}; ${r.shown.join(" | ")})`);
+    check(r.last > 0 && r.last < 3000, `(f) ${name}: over ${Math.round(r.last)} ms after the fight`);
+  }
+  const why = await c.ev("(()=>{const f=lastBattle.foe.slice().sort((a,b)=>b.hp-a.hp)[0],by=Object.keys(COUNTER).find(k=>COUNTER[k]===f.el);return document.querySelector('.cerChip').getAttribute('aria-label').startsWith(elN(by)+' → '+f.name)&&f.hp>0})()");
+  check(why, "(f) lost: names the foe still standing and the element that beats it");
+  const shown = "[...document.querySelectorAll('.cerChip')].map(x=>getComputedStyle(x).opacity).join()", jade = await c.ev("state.jade");
+  await tapEl(c, ".arena"); check(await c.ev(shown) !== "1,1", "(f) a tap during the fight does not end it");
+  check(await until(c, "performance.now()>=settleAt", 20000), "(f) the fight ends");
+  await tapEl(c, ".arena"); eq(await c.ev(shown), "1,1", "(f) a tap jumps to the final numbers");
+  await tapEl(c, ".arena"); eq(await c.ev("state.jade"), jade, "(f) and pays nothing again");
+  await c.ev("window.leaving=1"); await c.send("Page.reload"); await until(c, `document.readyState==='complete'&&${READY}`, 15000);
+  eq(await c.ev("state.jade"), jade, "(f) nor does a reload");
 }
 
 async function sound(c, url) {
@@ -117,7 +145,7 @@ async function fonts(c, url) {
     await c.send("Emulation.setTouchEmulationEnabled", { enabled: true });
     await c.send("Network.setBlockedURLs", { urls: FONTS });
     await c.send("Page.navigate", { url }); await sleep(500);
-    for (const part of [replay, sound, sheets, calm, fonts]) await part(c, url).catch(e => check(false, `${part.name}: ${e.message}`));
+    for (const part of [replay, settle, sound, sheets, calm, fonts]) await part(c, url).catch(e => check(false, `${part.name}: ${e.message}`));
     check(!c.logs.length, `no page errors ${c.logs.join(" | ")}`);
   }).catch(e => check(false, "harness: " + e.message));
   srv.close();
